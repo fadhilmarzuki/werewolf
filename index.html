@@ -136,22 +136,22 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 .gallery figure .pic{border-width:1.5px}
 .narr .pic{width:110px}
 
-/* ===== INTRO 7 SAAT + BUNYI ===== */
+/* ===== INTRO 9 SAAT + BUNYI ===== */
 #intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden}
-#intro.play{animation:introOut .7s ease-in 6.3s forwards}
+#intro.play{animation:introOut .7s ease-in 8.3s forwards}
 #intro .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;transition:opacity .5s}
 #intro.play .gate{opacity:0;pointer-events:none}
 #intro .gate button{font-family:'Cinzel',serif;font-weight:800;font-size:1.25rem;letter-spacing:2px;color:#eef0ff;background:linear-gradient(180deg,#3b3a8f,#1c1a50);border:2px solid #b9b4ff;border-radius:14px;padding:16px 30px;cursor:pointer;box-shadow:0 0 22px rgba(124,92,255,.7);animation:pulseBtn 1.6s ease-in-out infinite}
 #intro .gate a{color:rgba(255,255,255,.5);font-size:.9rem;cursor:pointer;text-decoration:underline}
 #intro .gate small{color:rgba(255,255,255,.45)}
 #intro .bg{position:absolute;inset:-4%;background:url(img/bg-night.jpg) center/cover;opacity:0;filter:blur(8px) brightness(.5);transform:scale(1.2)}
-#intro.play .bg{animation:bgIn 5s cubic-bezier(.2,.7,.2,1) .6s forwards}
+#intro.play .bg{animation:bgIn 6s cubic-bezier(.2,.7,.2,1) .5s forwards}
 #intro .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(90,0,10,.55) 75%,#000 100%);opacity:.8}
 #intro.play .vig{animation:beat .9s ease-in-out .3s infinite}
 #intro .fog{position:absolute;left:-50%;width:200%;height:45%;bottom:-5%;background:radial-gradient(ellipse at 20% 60%,rgba(190,200,230,.35),transparent 55%),radial-gradient(ellipse at 60% 50%,rgba(190,200,230,.28),transparent 50%),radial-gradient(ellipse at 90% 70%,rgba(190,200,230,.3),transparent 55%);filter:blur(10px);animation:fog 8s linear infinite}
 #intro .fog.f2{bottom:15%;height:35%;opacity:.6;animation-duration:12s;animation-direction:reverse}
 #intro .eyes{position:absolute;display:flex;gap:26px;animation:blink 3.5s infinite}
-#intro.play .eyes{animation:eyes 3.2s ease-in-out forwards}
+#intro.play .eyes{animation:eyes 4.2s ease-in-out forwards}
 #intro .eyes i{width:22px;height:9px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 12px 4px #ff0000,0 0 34px 10px rgba(255,0,0,.55);transform:rotate(12deg)}
 #intro .eyes i+i{transform:rotate(-12deg)}
 #intro .e1{left:18%;top:40%}
@@ -160,22 +160,20 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 #intro .flash,#intro .bolt{position:absolute;opacity:0}
 #intro .flash{inset:0;background:#e8ecff}
 #intro .bolt{top:0;left:62%;width:120px;height:55%}
-#intro .bolt.b2{left:24%;width:90px;height:45%;transform:scaleX(-1)}
-#intro.play .flash{animation:flash 7s linear forwards}
-#intro.play .bolt{animation:flash1 7s linear forwards}
-#intro.play .bolt.b2{animation:flash2 7s linear forwards}
+#intro.play .flash{animation:flash 9s linear forwards}
+#intro.play .bolt{animation:flash1 9s linear forwards}
 #intro .embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px #ff7a00;opacity:0}
 #intro.play .embers i{animation:ember linear infinite}
 #intro .ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#intro.play .ttl{animation:shake .5s 1.75s,shake .5s 4.2s}
+#intro.play .ttl{animation:shake .6s 3.4s}
 #intro .t1,#intro .t2,#intro .t3,#intro .skip{opacity:0}
 #intro .t1{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.6em;color:#c9c3ff;font-size:clamp(.9rem,3.2vw,1.5rem)}
 #intro .t2{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(3rem,14vw,8.5rem);line-height:1;margin:.1em 0;background:linear-gradient(180deg,#ffffff 0%,#d9dcff 45%,#8e86c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(150,130,255,.75)) drop-shadow(0 4px 0 #120c2b);letter-spacing:.5em}
 #intro .t3{font-family:'Baloo 2',sans-serif;font-weight:700;color:#ffb4b4;font-size:clamp(1rem,4vw,1.6rem);text-shadow:0 0 12px #ff0033}
 #intro .skip{position:absolute;bottom:16px;width:100%;text-align:center;font-size:.85rem;color:rgba(255,255,255,.45);cursor:pointer}
-#intro.play .t1{animation:fadeUp 1s ease-out 2.1s forwards}
-#intro.play .t2{animation:titleIn 1.6s cubic-bezier(.2,.8,.2,1) 2.3s forwards,glowPulse 1.8s ease-in-out 4.2s infinite}
-#intro.play .t3{animation:fadeUp .9s ease-out 4.4s forwards}
+#intro.play .t1{animation:fadeUp 1s ease-out 3.35s forwards}
+#intro.play .t2{animation:titleIn 1.6s cubic-bezier(.2,.8,.2,1) 3.45s forwards,glowPulse 1.8s ease-in-out 5.2s infinite}
+#intro.play .t3{animation:fadeUp .9s ease-out 5.6s forwards}
 #intro.play .skip{animation:fadeUp .5s 1s forwards}
 @keyframes pulseBtn{0%,100%{box-shadow:0 0 16px rgba(124,92,255,.5)}50%{box-shadow:0 0 34px rgba(160,130,255,.95)}}
 @keyframes blink{0%,44%,52%,100%{opacity:1}48%{opacity:0}}
@@ -184,9 +182,8 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 @keyframes beat{0%,100%{opacity:.7}12%{opacity:1}24%{opacity:.78}36%{opacity:1}}
 @keyframes fog{from{transform:translateX(0)}to{transform:translateX(25%)}}
 @keyframes eyes{0%,55%{opacity:1}60%{opacity:.05}65%{opacity:1}100%{opacity:.6}}
-@keyframes flash{0%,24.5%{opacity:0}25%{opacity:.95}26%{opacity:.1}27.5%{opacity:.8}31%{opacity:0}59.5%{opacity:0}60%{opacity:.9}61.5%{opacity:0}62.5%{opacity:.6}66%{opacity:0}100%{opacity:0}}
-@keyframes flash1{0%,24.5%{opacity:0}25%{opacity:1}31%{opacity:0}100%{opacity:0}}
-@keyframes flash2{0%,59.5%{opacity:0}60%{opacity:1}66%{opacity:0}100%{opacity:0}}
+@keyframes flash{0%,15.2%{opacity:0}15.6%{opacity:.45}16.6%{opacity:0}22.9%{opacity:0}23.3%{opacity:.7}24.2%{opacity:.1}25%{opacity:.5}26.5%{opacity:0}37.3%{opacity:0}37.8%{opacity:1}38.6%{opacity:.15}39.5%{opacity:.9}42.5%{opacity:0}100%{opacity:0}}
+@keyframes flash1{0%,37.3%{opacity:0}37.8%{opacity:1}38.6%{opacity:.3}39.5%{opacity:1}43%{opacity:0}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes titleIn{0%{opacity:0;letter-spacing:.5em;transform:scale(1.3)}60%{opacity:1}100%{opacity:1;letter-spacing:.02em;transform:scale(1)}}
@@ -203,7 +200,6 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
   <div class="eyes e1"><i></i><i></i></div>
   <div class="eyes e2"><i></i><i></i></div>
   <svg class="bolt" viewBox="0 0 120 400" preserveAspectRatio="none"><path d="M70 0 L40 150 L68 150 L30 290 L58 290 L20 400" stroke="#eef2ff" stroke-width="5" fill="none" style="filter:drop-shadow(0 0 10px #a5b4fc)"/></svg>
-  <svg class="bolt b2" viewBox="0 0 120 400" preserveAspectRatio="none"><path d="M60 0 L82 120 L52 130 L88 260 L60 265 L95 400" stroke="#eef2ff" stroke-width="5" fill="none" style="filter:drop-shadow(0 0 10px #a5b4fc)"/></svg>
   <div class="flash"></div>
   <div class="vig"></div>
   <div class="embers"></div>
@@ -233,7 +229,7 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
   function end(){ if(gone) return; gone=true; stopSound(); el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(function(){el.remove();},450); }
   document.getElementById('introGo').addEventListener('click',function(){
     el.classList.add('play'); playSound();
-    setTimeout(function(){ gone=true; el.remove(); }, 7000);
+    setTimeout(function(){ gone=true; el.remove(); }, 9000);
   });
   document.getElementById('introNo').addEventListener('click',end);
   document.getElementById('introSkip').addEventListener('click',end);
