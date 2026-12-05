@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Permainan Werewolf · Serigala Jadian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html{background:#0b1033}
+html,body{margin:0;min-height:100%;font-family:'Baloo 2',system-ui,sans-serif;color:#f8fafc}
+body.night{--sky1:#0b1033;--sky2:#3b2a63;--orb:#f6efc8;--hill1:#1d2a3f;--hill2:#15223a;--ground:#0f1d1a;--leaf:#163a2c;--trunk:#3b2c1e;--wood:#4a3524;--wood2:#33241a;--roof:#2a1f1a;--roof2:#3a2a20;--win:#ffcf5a;--padi:#2c4a2a}
+body.day{--sky1:#6cc0f0;--sky2:#fbe7b8;--orb:#ffd34d;--hill1:#6aa86a;--hill2:#4f9150;--ground:#5f9a3e;--leaf:#2f7d3a;--trunk:#6b4f33;--wood:#a9774a;--wood2:#7a5232;--roof:#8a4b2f;--roof2:#a5583a;--win:#3a2a1e;--padi:#a3c94f}
+.scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.scene .stars,.scene .flies{transition:opacity 1.5s}
+body.day .scene .stars,body.day .scene .flies{opacity:0}
+.scene .clouds{opacity:0;transition:opacity 1.5s}
+body.day .scene .clouds{opacity:.9}
+.flies circle{animation:fly 4s ease-in-out infinite alternate}
+.flies circle:nth-child(2n){animation-duration:5.5s}
+.flies circle:nth-child(3n){animation-duration:3.2s}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(18px,-14px);opacity:.4}}
+
+#app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 40px}
+.wrap{width:100%;max-width:540px}
+.wrap.host{max-width:1150px}
+.card{background:rgba(10,14,40,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;margin:10px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card.slim{padding:10px 14px}
+.center{text-align:center}
+h1{font-size:2.3rem;line-height:1.05;margin:.1em 0;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+h2{font-size:1.5rem;margin:.2em 0;line-height:1.15}
+h3{margin:.3em 0}
+p{line-height:1.45;margin:.4em 0}
+.muted{opacity:.75}
+.gold{color:#fde68a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;font-size:1.08rem;cursor:pointer;background:#f59e0b;color:#2a1800;box-shadow:0 4px 0 #b45309;transition:transform .05s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b45309}
+.btn.alt{background:#334155;color:#fff;box-shadow:0 4px 0 #1e293b}
+.btn.red{background:#dc2626;color:#fff;box-shadow:0 4px 0 #7f1d1d}
+.btn.green{background:#16a34a;color:#fff;box-shadow:0 4px 0 #14532d}
+.btn.sm{padding:6px 12px;font-size:.95rem}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.txt{width:100%;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:1.15rem}
+.txt::placeholder{color:rgba(255,255,255,.5)}
+.txt.code-in{text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800}
+.pic{width:100%;height:auto;display:block;border-radius:50%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.gallery figure{margin:0;text-align:center;font-size:.85rem;font-weight:700}
+.gallery figcaption{margin-top:4px;line-height:1.1}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.choice{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 8px;color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;text-align:center}
+.choice.sel{border-color:#f59e0b;background:rgba(245,158,11,.28)}
+.choice small{display:block;font-weight:500;font-size:.8rem;opacity:.85;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip.dead{opacity:.45;text-decoration:line-through}
+.chip button{background:none;border:0;color:#fca5a5;font-size:1.1rem;cursor:pointer;padding:0 2px}
+.rolecard{text-align:center}
+.rolecard .pic{width:190px;margin:6px auto}
+.rolecard h2{font-size:2rem;color:#fde68a}
+.narr{display:flex;gap:14px;align-items:center}
+.narr .pic{width:96px;flex:none}
+.script{font-size:1.25rem;background:rgba(0,0,0,.28);border-left:5px solid #f59e0b;padding:10px 14px;border-radius:10px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.qr{background:#fff;padding:12px;border-radius:16px;display:inline-block}
+.qr img,.qr canvas{display:block}
+.code{font-size:3.2rem;font-weight:800;letter-spacing:10px;color:#fde68a;line-height:1}
+.link{word-break:break-all;font-size:.9rem;opacity:.8}
+.stepper{display:flex;align-items:center;gap:10px;margin:6px 0}
+.stepper b{min-width:28px;text-align:center;font-size:1.3rem}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.setting .lbl{display:flex;align-items:center;gap:10px;font-weight:700}
+.setting .lbl .pic{width:44px}
+.toggle{width:54px;height:30px;border-radius:99px;background:#475569;border:0;position:relative;cursor:pointer}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:#16a34a}
+.toggle.on::after{left:27px}
+.tally{display:grid;grid-template-columns:140px 1fr 36px;gap:8px;align-items:center;margin:6px 0;font-weight:700}
+.bar{height:24px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:8px;transition:width .4s}
+.prog{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.prog .p{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:14px;padding:6px 12px 6px 6px;font-weight:700}
+.prog .p .pic{width:42px}
+.prog .ok{color:#86efac}
+.prog .wait{color:#fcd34d}
+.announce{font-size:1.45rem;text-align:center;line-height:1.35}
+.host .announce{font-size:2rem}
+table.roles{width:100%;border-collapse:collapse;margin-top:8px}
+table.roles td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1)}
+table.roles td.c{text-align:center}
+.mini{width:34px;display:inline-block;vertical-align:middle}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid #f59e0b;padding:10px 18px;border-radius:12px;z-index:99;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .card{max-width:440px;width:100%}
+.winner .pic{width:220px;margin:0 auto}
+.host .winner .pic{width:280px}
+.sleep{font-size:4rem;line-height:1}
+.hero .pic{width:160px;margin:0 auto}
+.warn{background:#7c2d12;border-color:#f97316}
+code.b{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
+pre.b{background:rgba(0,0,0,.4);padding:10px;border-radius:10px;overflow:auto;font-size:.85rem}
+
+/* ===== Tema fantasi gelap ===== */
+html{background:#0a0b18}
+.scene{position:fixed;inset:0;z-index:-1;background:url(img/bg-night.jpg) center/cover no-repeat;transition:filter 1.5s}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,24,.55),rgba(8,8,24,.82));transition:background 1.5s}
+body.day .scene{filter:brightness(1.6) saturate(1.15) sepia(.25)}
+body.day .scene::after{background:linear-gradient(180deg,rgba(60,40,10,.25),rgba(10,10,25,.7))}
+h1,h2,h3,.code,.btn{font-family:'Cinzel','Baloo 2',serif}
+h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgba(0,0,0,.6)}
+.gold{color:#d8ccff}
+.card{background:linear-gradient(180deg,rgba(22,18,40,.86),rgba(12,10,26,.9));border:2px solid #4a3a66;border-radius:16px;box-shadow:0 0 0 1px rgba(0,0,0,.6) inset,0 0 24px rgba(124,92,255,.18),0 12px 30px rgba(0,0,0,.5)}
+.pic{border-radius:12px;aspect-ratio:1/1;object-fit:cover;border:2px solid #5b4a7a;box-shadow:0 0 16px rgba(124,92,255,.35);filter:none}
+.rolecard .pic{width:min(300px,85%);aspect-ratio:4/3}
+.winner .pic{width:min(340px,90%)!important;aspect-ratio:4/3}
+.hero .pic{width:200px}
+.poster{width:100%;border-radius:12px;border:2px solid #5b4a7a;box-shadow:0 0 30px rgba(124,92,255,.35);display:block}
+.btn{background:linear-gradient(180deg,#3b3a8f,#22205e);color:#eef0ff;border:2px solid #b9b4ff;box-shadow:0 0 14px rgba(124,92,255,.55),0 3px 0 #0f0d33;letter-spacing:1px}
+.btn:active{box-shadow:0 0 8px rgba(124,92,255,.5),0 1px 0 #0f0d33}
+.btn.alt{background:linear-gradient(180deg,#2b2540,#1a1628);border-color:#5b4a7a;box-shadow:0 3px 0 #0d0a18}
+.btn.red{background:linear-gradient(180deg,#8f1d2c,#5c0f1a);border-color:#ff8a9a;box-shadow:0 0 14px rgba(255,60,90,.45),0 3px 0 #2d050c}
+.btn.green{background:linear-gradient(180deg,#1f6b55,#0f4033);border-color:#7ef0c8;box-shadow:0 0 14px rgba(60,220,170,.4),0 3px 0 #062019}
+.choice{background:rgba(40,32,70,.55);border-color:#4a3a66}
+.choice.sel{border-color:#b9b4ff;background:rgba(124,92,255,.35);box-shadow:0 0 14px rgba(124,92,255,.5)}
+.script{border-left-color:#8b7cff;background:rgba(30,24,60,.55);font-style:italic}
+.chip{background:rgba(60,48,100,.55);border:1px solid #4a3a66}
+.bar i{background:linear-gradient(90deg,#6d5dfc,#e11d48)}
+.code{color:#d8ccff;text-shadow:0 0 16px rgba(167,139,250,.6)}
+.toast{border-color:#8b7cff}
+.gallery figure .pic{border-width:1.5px}
+.narr .pic{width:110px}
+</style>
+</head>
+<body class="night">
+
+<div class="scene"></div>
+<div id="app"></div>
+
+<script type="module">
+/* =========================================================
+   KONFIGURASI FIREBASE
+   Tampal config projek Firebase anda di sini
+   (Firebase Console > Project settings > Your apps > Web app).
+   Peraturan Firestore yang diperlukan:
+     match /werewolf_rooms/{doc=**} { allow read, write: if true; }
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAnil0Wibsho9gS45dMBJUHWj0-IdDcVPM",
+  authDomain: "werewolf-70004.firebaseapp.com",
+  projectId: "werewolf-70004",
+  storageBucket: "werewolf-70004.firebasestorage.app",
+  messagingSenderId: "900366829829",
+  appId: "1:900366829829:web:db9f32412dc15076090f6c",
+  measurementId: "G-P4N8BGT9Q6"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const COL = "werewolf_rooms";
+const CONFIG_OK = !String(firebaseConfig.apiKey).startsWith("GANTI");
+const db = CONFIG_OK ? getFirestore(initializeApp(firebaseConfig)) : null;
+
+const ROLES = {
+  wolf:     { name:"Serigala Jadian", sym:"ch-wolf",     desc:"Setiap malam, pilih seorang orang kampung untuk dibaham bersama rakan serigala. Jangan sampai identiti anda terbongkar pada waktu siang!" },
+  seer:     { name:"Penilik",         sym:"ch-seer",     desc:"Setiap malam, tilik seorang pemain untuk mengetahui sama ada dia serigala. Gunakan petunjuk ini dengan bijak tanpa mendedahkan diri." },
+  doctor:   { name:"Doktor",          sym:"ch-doctor",   desc:"Setiap malam, pilih seorang (termasuk diri sendiri) untuk dilindungi. Jika serigala menyerang orang itu, dia akan selamat." },
+  villager: { name:"Orang Kampung",   sym:"ch-villager", desc:"Tiada kuasa istimewa. Perhatikan gerak-geri, berbincang dan undi dengan bijak untuk menghapuskan serigala pada waktu siang." }
+};
+
+/* ---------- utiliti ---------- */
+const $app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IMG = { "ch-wolf":"wolf", "ch-villager":"villager", "ch-narrator":"narrator", "ch-doctor":"doctor", "ch-seer":"seer" };
+const pic = (id, cls="") => `<img class="pic ${cls}" src="img/${IMG[id]}.jpg" alt="">`;
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const roomRef = c => doc(db, COL, c);
+const pRef = id => doc(db, COL, S.code, "players", id);
+const aRef = id => doc(db, COL, S.code, "actions", id);
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+
+const S = { mode:"home", code:null, room:null, players:[], actions:[], pid:null, playersLoaded:false, peek:false, showRoles:false, showNight:false, qrNode:null };
+
+const alive = () => S.players.filter(p => p.alive);
+const me = () => S.players.find(p => p.id === S.pid);
+const pname = id => S.players.find(p => p.id === id)?.name || "?";
+const acts = (type, round = S.room.round) => S.actions.filter(a => a.type === type && a.round === round);
+function tally(list){ const t={}; list.forEach(a => { if(a.target) t[a.target]=(t[a.target]||0)+1; }); return t; }
+function topOf(t, randomTie){
+  const e = Object.entries(t); if(!e.length) return null;
+  const max = Math.max(...e.map(x=>x[1])); const tops = e.filter(x=>x[1]===max).map(x=>x[0]);
+  if(tops.length>1 && !randomTie) return null;
+  return tops[Math.floor(Math.random()*tops.length)];
+}
+function winnerOf(ps){
+  const al = ps.filter(p=>p.alive); const w = al.filter(p=>p.role==="wolf").length;
+  if(w===0) return "village"; if(w >= al.length - w) return "wolf"; return null;
+}
+function nightNews(ld){
+  if(!ld) return "";
+  if(ld.saved) return `🩺 Serigala menyerang malam tadi, tetapi <b>Doktor</b> berjaya menyelamatkan mangsanya! Tiada siapa yang mati.`;
+  if(ld.none) return `🌙 Malam yang tenang… tiada siapa diserang.`;
+  return `💀 <b>${esc(ld.name)}</b> telah dibaham serigala malam tadi.<br>Dia ialah <b class="gold">${ROLES[ld.role].name}</b>.`;
+}
+function voteNews(le){
+  if(!le) return "";
+  if(le.tie) return `⚖️ Undian seri atau tiada undian — tiada siapa digantung hari ini.`;
+  return `⚖️ Kampung memilih untuk menggantung <b>${esc(le.name)}</b>.<br>Dia ialah <b class="gold">${ROLES[le.role].name}</b> ${le.role==="wolf" ? "🐺 — tepat sekali!" : "😱 — orang tidak bersalah!"}`;
+}
+function winnerBlock(w){
+  return w==="wolf"
+    ? `<div class="winner center">${pic("ch-wolf")}<h1>🐺 Serigala Menang!</h1><p>Kampung telah ditawan oleh serigala jadian.</p></div>`
+    : `<div class="winner center">${pic("ch-villager")}<h1>🎉 Orang Kampung Menang!</h1><p>Semua serigala jadian telah dihapuskan.</p></div>`;
+}
+function rolesTable(){
+  return `<table class="roles">${S.players.map(p=>`<tr><td>${p.role?`<span class="mini">${pic(ROLES[p.role].sym)}</span>`:""}</td><td class="${p.alive?"":"muted"}"><b>${esc(p.name)}</b>${p.alive?"":" 💀"}</td><td>${p.role?ROLES[p.role].name:"-"}</td></tr>`).join("")}</table>`;
+}
+
+/* ---------- langganan data ---------- */
+function subscribe(code){
+  onSnapshot(roomRef(code), s => { S.room = s.exists() ? s.data() : null; render(); });
+  onSnapshot(collection(db, COL, code, "players"), qs => {
+    S.players = qs.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+    S.playersLoaded = true; render();
+  });
+  onSnapshot(collection(db, COL, code, "actions"), qs => { S.actions = qs.docs.map(d => ({ id:d.id, ...d.data() })); render(); });
+}
+
+function render(){
+  const r = S.room;
+  if(!r){ if(S.mode!=="home") $app.innerHTML = `<div class="wrap"><div class="card center"><h2>Bilik tidak dijumpai</h2><a class="btn" href="${location.pathname}">Ke laman utama</a></div></div>`; return; }
+  const dayish = ["day","vote","voted"].includes(r.status) || (r.status==="ended" && r.winner==="village");
+  document.body.className = dayish ? "day" : "night";
+  S.mode === "host" ? renderHost() : renderPlayer();
+}
+
+/* ================= LAMAN UTAMA ================= */
+function renderHome(){
+  $app.innerHTML = `<div class="wrap">
+    <div class="card center">
+      <img class="poster" src="img/poster.jpg" alt="Permainan Werewolf">
+      <p class="muted" style="margin-top:12px">Ada serigala menyamar di kalangan kita. Teka siapa sebelum semua dibaham!</p>
+      <div class="gallery">
+        ${["narrator","wolf","villager","seer","doctor"].map(k=>`<figure>${pic("ch-"+k)}<figcaption>${k==="narrator"?"Pencerita":ROLES[k].name}</figcaption></figure>`).join("")}
+      </div>
+    </div>
+    <div class="card">
+      <h3>🎙️ Saya Pencerita</h3>
+      <p class="muted">Cipta bilik baharu dan paparkan kod QR untuk pemain.</p>
+      <button class="btn block" data-act="create">Cipta Bilik Permainan</button>
+    </div>
+    <div class="card">
+      <h3>🙋 Saya Pemain</h3>
+      <p class="muted">Imbas kod QR pencerita, atau masukkan kod bilik.</p>
+      <div class="row"><input id="codeIn" class="txt code-in" maxlength="4" placeholder="KOD" style="flex:1">
+      <button class="btn green" data-act="gocode">Sertai</button></div>
+    </div>
+  </div>`;
+}
+
+function renderNoConfig(){
+  $app.innerHTML = `<div class="wrap"><div class="card warn">
+    <h2>⚙️ Firebase belum disetkan</h2>
+    <p>Buka fail <code class="b">index.html</code> dan tampal config Firebase anda pada bahagian <code class="b">firebaseConfig</code>.</p>
+    <p>Kemudian tambah peraturan ini dalam Firestore Rules:</p>
+    <pre class="b">match /werewolf_rooms/{doc=**} {
+  allow read, write: if true;
+}</pre>
+  </div></div>`;
+}
+
+async function createRoom(){
+  let code;
+  for(let i=0;i<10;i++){ code = rid(4); if(!(await getDoc(roomRef(code))).exists()) break; }
+  const hostKey = rid(12);
+  await setDoc(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true },
+    lastDeath:null, lastElim:null, winner:null, createdAt:serverTimestamp() });
+  LS.set("ww_host_"+code, hostKey);
+  location.href = location.pathname + "?host=" + code;
+}
+
+/* ================= PENCERITA (HOS) ================= */
+async function openHost(code){
+  S.code = code; S.mode = "host";
+  const snap = await getDoc(roomRef(code));
+  if(!snap.exists()){ S.mode="x"; $app.innerHTML=`<div class="wrap"><div class="card center"><h2>Bilik ${esc(code)} tidak wujud</h2><a class="btn" href="${location.pathname}">Ke laman utama</a></div></div>`; return; }
+  if(LS.get("ww_host_"+code) !== snap.data().hostKey){
+    $app.innerHTML=`<div class="wrap"><div class="card center"><h2>Akses pencerita sahaja</h2><p>Bilik ini dicipta pada peranti lain.</p><a class="btn" href="${location.pathname}?room=${code}">Sertai sebagai pemain</a></div></div>`; return;
+  }
+  subscribe(code);
+}
+
+function hostTop(){
+  const r = S.room;
+  const stat = {lobby:"Lobi",roles:"Agihan watak",night:`Malam ke-${r.round}`,day:`Siang ke-${r.round}`,vote:`Undian hari ke-${r.round}`,voted:`Keputusan undian`,ended:"Tamat"}[r.status];
+  return `<div class="card slim"><div class="row" style="justify-content:space-between">
+    <div class="narr">${pic("ch-narrator")}<div><div class="muted">Pencerita · Bilik</div><div class="code" style="font-size:2rem;letter-spacing:6px">${S.code}</div></div></div>
+    <div class="row"><span class="chip">${stat}</span><span class="chip">👥 ${alive().length}/${S.players.length} hidup</span>
+    ${r.status!=="lobby"?`<button class="btn alt sm" data-act="reset">↺ Lobi</button>`:""}
+    <button class="btn alt sm" data-act="fs">⛶</button></div>
+  </div></div>`;
+}
+
+function renderHost(){
+  const r = S.room, st = r.settings, n = S.players.length;
+  let body = "";
+  if(r.status === "lobby"){
+    const special = st.wolves + (st.seer?1:0) + (st.doctor?1:0);
+    const vill = Math.max(0, n - special);
+    const ok = n >= special + 1 && n >= 4;
+    const url = location.origin + location.pathname + "?room=" + S.code;
+    body = `<div class="grid2">
+      <div class="card center">
+        <h2>Imbas untuk sertai kampung</h2>
+        <div id="qrBox" class="qr"></div>
+        <div class="code" style="margin-top:10px">${S.code}</div>
+        <div class="link">${esc(url)}</div>
+        <h3 style="margin-top:14px">Penduduk kampung (${n})</h3>
+        <div class="chips" style="justify-content:center">${S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-act="kick" data-arg="${p.id}" title="Keluarkan">×</button></span>`).join("") || `<span class="muted">Menunggu pemain…</span>`}</div>
+      </div>
+      <div class="card">
+        <h2>Tetapan watak</h2>
+        <div class="setting"><div class="lbl">${pic("ch-wolf")}Serigala Jadian</div>
+          <div class="stepper"><button class="btn alt sm" data-act="wolves" data-arg="-1">−</button><b>${st.wolves}</b><button class="btn alt sm" data-act="wolves" data-arg="1">+</button></div></div>
+        <div class="setting"><div class="lbl">${pic("ch-seer")}Penilik</div><button class="toggle ${st.seer?"on":""}" data-act="tog" data-arg="seer"></button></div>
+        <div class="setting"><div class="lbl">${pic("ch-doctor")}Doktor</div><button class="toggle ${st.doctor?"on":""}" data-act="tog" data-arg="doctor"></button></div>
+        <div class="setting"><div class="lbl">${pic("ch-villager")}Orang Kampung</div><b style="font-size:1.3rem">${vill}</b></div>
+        <p class="muted" style="margin-top:10px">Cadangan: 1 serigala bagi setiap 4–5 pemain. Minimum 4 pemain.</p>
+        <button class="btn block" data-act="assign" ${ok?"":"disabled"}>🎲 Agih Watak Secara Rawak</button>
+      </div>
+    </div>`;
+  }
+  else if(r.status === "roles"){
+    body = `<div class="card"><div class="narr">${pic("ch-narrator")}<div>
+      <h2>Watak telah diagihkan!</h2>
+      <div class="script">"Wahai penduduk kampung, lihatlah watak anda secara rahsia di telefon. Jangan tunjukkan kepada sesiapa…"</div></div></div>
+      <div class="row end"><button class="btn alt sm" data-act="showroles">${S.showRoles?"🙈 Sembunyi watak":"👁 Tunjuk watak (rahsia)"}</button></div>
+      ${S.showRoles?rolesTable():""}
+      <div class="row end" style="margin-top:12px"><button class="btn" data-act="night">🌙 Mulakan Malam Pertama</button></div></div>`;
+  }
+  else if(r.status === "night"){
+    const al = alive();
+    const grp = (role, type) => { const who = al.filter(p => role==="villager" ? p.role==="villager" : p.role===role); if(!who.length) return null;
+      const done = acts(type).filter(a => who.some(w=>w.id===a.by)).length; return { who, done, all: done>=who.length }; };
+    const g = [["wolf","wolf","Serigala"],["seer","seer","Penilik"],["doctor","doctor","Doktor"],["villager","suspect","Orang Kampung"]]
+      .map(([role,type,label]) => ({ role, label, info: grp(role,type) })).filter(x => x.info);
+    const allDone = g.every(x => x.info.all);
+    const wolfT = topOf(tally(acts("wolf")), false);
+    const details = `<table class="roles">
+      <tr><td>🐺 Pilihan serigala</td><td>${acts("wolf").map(a=>`${esc(pname(a.by))} → <b>${esc(pname(a.target))}</b>`).join("<br>") || "-"}</td></tr>
+      <tr><td>🔮 Penilik menilik</td><td>${acts("seer").map(a=>esc(pname(a.target))).join(", ") || "-"}</td></tr>
+      <tr><td>🩺 Doktor melindungi</td><td>${acts("doctor").map(a=>esc(pname(a.target))).join(", ") || "-"}</td></tr></table>`;
+    body = `<div class="card"><div class="narr">${pic("ch-narrator")}<div>
+      <h2>🌙 Malam ke-${r.round}</h2>
+      <div class="script">"Malam telah tiba… seluruh kampung tidur. Serigala, pilih mangsa anda. Penilik, tiliklah seorang. Doktor, pilih siapa yang ingin dilindungi."</div></div></div>
+      <div class="prog">${g.map(x=>`<div class="p">${pic(ROLES[x.role].sym)}<span>${x.label}<br><span class="${x.info.all?"ok":"wait"}">${x.info.done}/${x.info.who.length} ${x.info.all?"✔ sedia":"⏳"}</span></span></div>`).join("")}</div>
+      <p class="${allDone?"ok":"muted"}" style="margin-top:10px;font-weight:700">${allDone?"✔ Semua telah bertindak. Kejutkan kampung!":"Menunggu pemain bertindak…"}</p>
+      <div class="row end"><button class="btn alt sm" data-act="shownight">${S.showNight?"🙈 Sembunyi butiran":"👁 Butiran rahsia"}</button></div>
+      ${S.showNight?details:""}
+      <div class="row end" style="margin-top:12px"><button class="btn" data-act="endnight">☀️ Siang Menjelma</button></div></div>`;
+  }
+  else if(r.status === "day"){
+    body = `<div class="card"><div class="announce">${nightNews(r.lastDeath)}</div></div>
+      <div class="card"><div class="narr">${pic("ch-narrator")}<div><h2>☀️ Siang ke-${r.round}</h2>
+      <div class="script">"Penduduk kampung, berbincanglah. Siapakah serigala yang menyamar di kalangan kita?"</div></div></div>
+      <h3>Masih hidup</h3><div class="chips">${S.players.map(p=>`<span class="chip ${p.alive?"":"dead"}">${esc(p.name)}</span>`).join("")}</div>
+      <div class="row end" style="margin-top:12px"><button class="btn" data-act="vote">🗳️ Buka Undian</button></div></div>`;
+  }
+  else if(r.status === "vote"){
+    const t = tally(acts("vote")); const al = alive(); const voted = acts("vote").length;
+    const max = Math.max(1, ...Object.values(t));
+    body = `<div class="card"><h2>🗳️ Undian: siapa yang patut digantung?</h2>
+      <p class="muted">${voted}/${al.length} telah mengundi</p>
+      ${al.map(p=>`<div class="tally"><span>${esc(p.name)}</span><div class="bar"><i style="width:${((t[p.id]||0)/max)*100}%"></i></div><b>${t[p.id]||0}</b></div>`).join("")}
+      <div class="row end" style="margin-top:12px"><button class="btn red" data-act="endvote">🔨 Tutup Undian</button></div></div>`;
+  }
+  else if(r.status === "voted"){
+    body = `<div class="card"><div class="announce">${voteNews(r.lastElim)}</div></div>
+      <div class="card"><div class="narr">${pic("ch-narrator")}<div class="script">"Matahari terbenam… malam kembali menyelubungi kampung."</div></div>
+      <div class="row end" style="margin-top:12px"><button class="btn" data-act="night">🌙 Malam Seterusnya</button></div></div>`;
+  }
+  else if(r.status === "ended"){
+    const last = r.lastElim ? voteNews(r.lastElim) : nightNews(r.lastDeath);
+    body = `<div class="card">${last?`<div class="announce" style="margin-bottom:12px">${last}</div>`:""}${winnerBlock(r.winner)}</div>
+      <div class="card"><h2>Siapa sebenarnya siapa</h2>${rolesTable()}
+      <div class="row end" style="margin-top:12px"><button class="btn" data-act="reset">🔁 Main Semula</button></div></div>`;
+  }
+  $app.innerHTML = `<div class="wrap host">${hostTop()}${body}</div>`;
+  const box = document.getElementById("qrBox");
+  if(box){
+    if(!S.qrNode){ S.qrNode = document.createElement("div"); new QRCode(S.qrNode, { text: location.origin + location.pathname + "?room=" + S.code, width:240, height:240, correctLevel: QRCode.CorrectLevel.M }); }
+    box.appendChild(S.qrNode);
+  }
+}
+
+/* ---------- tindakan pencerita ---------- */
+async function assignRoles(){
+  const st = S.room.settings; const ps = [...S.players];
+  const roles = [...Array(st.wolves).fill("wolf"), ...(st.seer?["seer"]:[]), ...(st.doctor?["doctor"]:[])];
+  if(ps.length < roles.length + 1) return toast("Pemain tidak mencukupi");
+  while(roles.length < ps.length) roles.push("villager");
+  shuffle(roles);
+  const b = writeBatch(db);
+  ps.forEach((p,i) => b.update(pRef(p.id), { role:roles[i], alive:true }));
+  S.actions.forEach(a => b.delete(aRef(a.id)));
+  b.update(roomRef(S.code), { status:"roles", round:0, lastDeath:null, lastElim:null, winner:null });
+  await b.commit();
+}
+async function startNight(){
+  S.showNight = false;
+  await updateDoc(roomRef(S.code), { status:"night", round:(S.room.round||0)+1, lastDeath:null, lastElim:null });
+}
+async function endNight(){
+  const wt = topOf(tally(acts("wolf")), true);
+  const saved = acts("doctor")[0]?.target || null;
+  const ps = S.players.map(p => ({...p}));
+  let lastDeath = { none:true };
+  const b = writeBatch(db);
+  if(wt && wt === saved) lastDeath = { saved:true };
+  else if(wt){ const v = ps.find(p=>p.id===wt); v.alive=false; lastDeath = { id:wt, name:v.name, role:v.role }; b.update(pRef(wt), { alive:false }); }
+  const w = winnerOf(ps);
+  b.update(roomRef(S.code), { status: w ? "ended" : "day", lastDeath, winner: w || null });
+  await b.commit();
+}
+async function endVote(){
+  const top = topOf(tally(acts("vote")), false);
+  const ps = S.players.map(p => ({...p}));
+  let lastElim = { tie:true };
+  const b = writeBatch(db);
+  if(top){ const v = ps.find(p=>p.id===top); v.alive=false; lastElim = { id:top, name:v.name, role:v.role }; b.update(pRef(top), { alive:false }); }
+  const w = winnerOf(ps);
+  b.update(roomRef(S.code), { status: w ? "ended" : "voted", lastElim, lastDeath:null, winner: w || null });
+  await b.commit();
+}
+async function resetGame(){
+  if(!confirm("Kembali ke lobi? Permainan semasa akan ditamatkan.")) return;
+  const b = writeBatch(db);
+  S.players.forEach(p => b.update(pRef(p.id), { role:null, alive:true }));
+  S.actions.forEach(a => b.delete(aRef(a.id)));
+  b.update(roomRef(S.code), { status:"lobby", round:0, lastDeath:null, lastElim:null, winner:null });
+  await b.commit(); S.showRoles = false;
+}
+
+/* ================= PEMAIN ================= */
+async function openJoin(code){
+  S.code = code; S.mode = "player";
+  const snap = await getDoc(roomRef(code));
+  if(!snap.exists()){ $app.innerHTML = `<div class="wrap"><div class="card center"><h2>Bilik ${esc(code)} tidak dijumpai</h2><a class="btn" href="${location.pathname}">Ke laman utama</a></div></div>`; return; }
+  const pid = LS.get("ww_pid_"+code);
+  if(pid && (await getDoc(doc(db, COL, code, "players", pid))).exists()){ S.pid = pid; subscribe(code); return; }
+  if(snap.data().status !== "lobby"){ $app.innerHTML = `<div class="wrap"><div class="card center">${`<div class="hero">${pic("ch-narrator")}</div>`}<h2>Permainan sudah bermula</h2><p>Tunggu pusingan seterusnya, kemudian imbas semula kod QR.</p></div></div>`; return; }
+  $app.innerHTML = `<div class="wrap"><div class="card center">
+    <div class="hero">${pic("ch-villager")}</div>
+    <h1>Selamat datang ke kampung!</h1><p class="muted">Bilik <b class="gold">${esc(code)}</b></p>
+    <input id="nameIn" class="txt" maxlength="20" placeholder="Nama anda" autocomplete="off">
+    <button class="btn block" style="margin-top:12px" data-act="join">Masuk Kampung</button></div></div>`;
+  document.getElementById("nameIn").focus();
+}
+async function joinRoom(){
+  const name = document.getElementById("nameIn").value.trim();
+  if(!name) return toast("Sila masukkan nama");
+  const pid = rid(10);
+  await setDoc(doc(db, COL, S.code, "players", pid), { name, role:null, alive:true, joinedAt:Date.now() });
+  LS.set("ww_pid_"+S.code, pid); S.pid = pid; subscribe(S.code);
+}
+async function doAct(type, target){
+  await setDoc(aRef(`${S.room.round}_${type}_${S.pid}`), { round:S.room.round, type, by:S.pid, target });
+}
+
+function roleCard(m){
+  const R = ROLES[m.role];
+  const mates = m.role==="wolf" ? S.players.filter(p=>p.role==="wolf" && p.id!==m.id).map(p=>esc(p.name)+(p.alive?"":" 💀")) : [];
+  return `<div class="rolecard">${pic(R.sym)}<div class="muted">Anda ialah</div><h2>${R.name}</h2><p>${R.desc}</p>
+    ${m.role==="wolf" ? `<p><b>Rakan serigala:</b> ${mates.length?mates.join(", "):"tiada — anda bersendirian!"}</p>` : ""}</div>`;
+}
+function choiceList(list, type, sel, extra = () => ""){
+  return `<div class="choices">${list.map(p=>`<button class="choice ${sel===p.id?"sel":""}" data-act="act" data-arg="${type}|${p.id}">${esc(p.name)}${p.id===S.pid?" (saya)":""}${extra(p)}</button>`).join("")}</div>`;
+}
+
+function renderPlayer(){
+  if(!S.playersLoaded) return;
+  const r = S.room, m = me();
+  if(!m){ $app.innerHTML = `<div class="wrap"><div class="card center"><h2>Anda tiada dalam bilik ini</h2><p>Mungkin anda telah dikeluarkan oleh pencerita.</p><button class="btn" data-act="rejoin">Sertai semula</button></div></div>`; return; }
+  const top = `<div class="card slim"><div class="row" style="justify-content:space-between"><div><b>${esc(m.name)}</b> ${m.alive?"":"💀"} <span class="muted">· Bilik ${S.code}</span></div>
+    ${m.role && r.status!=="roles" ? `<button class="btn alt sm" data-act="peek">👁 Watak saya</button>` : ""}</div></div>`;
+  const others = alive().filter(p => p.id !== S.pid);
+  const my = type => acts(type).find(a => a.by === S.pid)?.target;
+  let body = "";
+
+  if(r.status === "lobby"){
+    body = `<div class="card center"><div class="hero">${pic("ch-narrator")}</div><h2>Selamat datang, ${esc(m.name)}!</h2>
+      <p class="muted">Menunggu pencerita mengagihkan watak…</p>
+      <div class="chips" style="justify-content:center">${S.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join("")}</div></div>`;
+  }
+  else if(r.status === "roles"){
+    body = `<div class="card center">${S.peek ? roleCard(m) + `<button class="btn alt" data-act="peek">🙈 Sembunyikan</button>`
+      : `<div class="hero">${pic("ch-narrator")}</div><h2>Watak anda sudah ditentukan</h2><p class="muted">Pastikan tiada sesiapa melihat skrin anda.</p><button class="btn" data-act="peek">Ketik untuk lihat watak</button>`}</div>`;
+  }
+  else if(r.status === "night"){
+    if(!m.alive){ body = `<div class="card center"><div class="sleep">👻</div><h2>Anda telah mati</h2><p class="muted">Perhatikan permainan dengan senyap. Jangan bocorkan apa-apa!</p></div>`; }
+    else if(m.role === "wolf"){
+      const wa = acts("wolf");
+      body = `<div class="card"><div class="narr">${pic("ch-wolf")}<div><h2>🐺 Pilih mangsa malam ini</h2><p class="muted">Berpakat dengan rakan serigala. Pilihan majoriti akan dibaham.</p></div></div>
+        ${choiceList(alive().filter(p=>p.role!=="wolf"), "wolf", my("wolf"), p => { const who = wa.filter(a=>a.target===p.id).map(a=>esc(pname(a.by))); return who.length?`<small>🐾 ${who.join(", ")}</small>`:""; })}</div>`;
+    }
+    else if(m.role === "seer"){
+      const t = my("seer");
+      if(t){ const tp = S.players.find(p=>p.id===t); const isW = tp?.role === "wolf";
+        body = `<div class="card center"><div class="hero">${pic(isW?"ch-wolf":"ch-villager")}</div><h2>${esc(tp?.name)} ${isW?"ialah <span class='gold'>SERIGALA!</span> 🐺":"bukan serigala ✅"}</h2><p class="muted">Simpan rahsia ini dengan bijak. Tunggu siang menjelma.</p></div>`; }
+      else body = `<div class="card"><div class="narr">${pic("ch-seer")}<div><h2>🔮 Tilik seorang pemain</h2><p class="muted">Satu tilikan sahaja setiap malam.</p></div></div>${choiceList(others,"seer",null)}</div>`;
+    }
+    else if(m.role === "doctor"){
+      body = `<div class="card"><div class="narr">${pic("ch-doctor")}<div><h2>🩺 Siapa yang ingin dilindungi?</h2><p class="muted">Anda boleh melindungi diri sendiri.</p></div></div>${choiceList(alive(),"doctor",my("doctor"))}</div>`;
+    }
+    else {
+      body = `<div class="card"><div class="narr">${pic("ch-villager")}<div><h2>😴 Kampung sedang tidur…</h2><p class="muted">Sambil tidur, siapakah yang anda syak sebagai serigala?</p></div></div>${choiceList(others,"suspect",my("suspect"))}</div>`;
+    }
+  }
+  else if(r.status === "day"){
+    body = `<div class="card"><div class="announce">${nightNews(r.lastDeath)}</div></div>
+      <div class="card center"><h2>☀️ Siang ke-${r.round}</h2><p>${m.alive?"Berbincanglah dengan penduduk kampung. Siapakah serigala?":"Anda telah mati. Perhatikan sahaja perbincangan."}</p></div>`;
+  }
+  else if(r.status === "vote"){
+    body = m.alive
+      ? `<div class="card"><h2>🗳️ Undi siapa yang patut digantung</h2><p class="muted">Anda boleh menukar undian sebelum pencerita menutupnya.</p>${choiceList(others,"vote",my("vote"))}</div>`
+      : `<div class="card center"><div class="sleep">👻</div><h2>Undian sedang berjalan</h2><p class="muted">Roh tidak boleh mengundi.</p></div>`;
+  }
+  else if(r.status === "voted"){
+    body = `<div class="card"><div class="announce">${voteNews(r.lastElim)}</div></div><div class="card center"><p class="muted">Malam akan tiba tidak lama lagi…</p></div>`;
+  }
+  else if(r.status === "ended"){
+    const won = (r.winner==="wolf") === (m.role==="wolf");
+    body = `<div class="card">${winnerBlock(r.winner)}<h2 class="center">${won?"🏆 Pasukan anda menang!":"😔 Pasukan anda kalah"}</h2></div><div class="card"><h3>Siapa sebenarnya siapa</h3>${rolesTable()}</div>`;
+  }
+  const modal = S.peek && m.role && r.status!=="roles" ? `<div class="modal" data-act="peek"><div class="card">${roleCard(m)}<button class="btn alt block" data-act="peek">Tutup</button></div></div>` : "";
+  $app.innerHTML = `<div class="wrap">${top}${body}</div>${modal}`;
+}
+
+/* ---------- pengendali klik ---------- */
+const H = {
+  create: () => createRoom().catch(e => toast("Gagal: "+e.message)),
+  gocode: () => { const c = document.getElementById("codeIn").value.trim().toUpperCase(); if(c.length===4) location.href = location.pathname+"?room="+c; else toast("Kod bilik 4 aksara"); },
+  join: () => joinRoom().catch(e => toast("Gagal: "+e.message)),
+  rejoin: () => { LS.del("ww_pid_"+S.code); location.reload(); },
+  wolves: d => updateDoc(roomRef(S.code), { "settings.wolves": Math.max(1, Math.min(6, S.room.settings.wolves + Number(d))) }),
+  tog: k => updateDoc(roomRef(S.code), { ["settings."+k]: !S.room.settings[k] }),
+  kick: id => deleteDoc(pRef(id)),
+  assign: () => assignRoles(),
+  showroles: () => { S.showRoles = !S.showRoles; render(); },
+  shownight: () => { S.showNight = !S.showNight; render(); },
+  night: () => startNight(),
+  endnight: () => endNight(),
+  vote: () => updateDoc(roomRef(S.code), { status:"vote" }),
+  endvote: () => endVote(),
+  reset: () => resetGame(),
+  fs: () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} },
+  peek: () => { S.peek = !S.peek; render(); },
+  act: arg => { const [type, target] = arg.split("|"); doAct(type, target).catch(e => toast("Gagal: "+e.message)); }
+};
+$app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  if(b.classList.contains("modal") && e.target !== b) return;
+  H[b.dataset.act]?.(b.dataset.arg, b);
+});
+$app.addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  if(e.target.id === "nameIn") H.join();
+  if(e.target.id === "codeIn") H.gocode();
+});
+
+/* ---------- mula ---------- */
+(function boot(){
+  if(!CONFIG_OK) return renderNoConfig();
+  const h = params.get("host"), r = params.get("room");
+  if(h) return openHost(h.toUpperCase());
+  if(r) return openJoin(r.toUpperCase());
+  renderHome();
+})();
+</script>
+</body>
+</html>
