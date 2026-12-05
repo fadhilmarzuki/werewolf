@@ -136,9 +136,9 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 .gallery figure .pic{border-width:1.5px}
 .narr .pic{width:110px}
 
-/* ===== INTRO 9 SAAT + BUNYI ===== */
+/* ===== INTRO 12 SAAT + BUNYI ===== */
 #intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden}
-#intro.play{animation:introOut .7s ease-in 8.3s forwards}
+#intro.play{animation:introOut .7s ease-in 11.3s forwards}
 #intro .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;transition:opacity .5s}
 #intro.play .gate{opacity:0;pointer-events:none}
 #intro .gate button{font-family:'Cinzel',serif;font-weight:800;font-size:1.25rem;letter-spacing:2px;color:#eef0ff;background:linear-gradient(180deg,#3b3a8f,#1c1a50);border:2px solid #b9b4ff;border-radius:14px;padding:16px 30px;cursor:pointer;box-shadow:0 0 22px rgba(124,92,255,.7);animation:pulseBtn 1.6s ease-in-out infinite}
@@ -229,7 +229,7 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
   function end(){ if(gone) return; gone=true; stopSound(); el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(function(){el.remove();},450); }
   document.getElementById('introGo').addEventListener('click',function(){
     el.classList.add('play'); playSound();
-    setTimeout(function(){ gone=true; el.remove(); }, 9000);
+    setTimeout(function(){ gone=true; el.remove(); }, 12000);
   });
   document.getElementById('introNo').addEventListener('click',end);
   document.getElementById('introSkip').addEventListener('click',end);
