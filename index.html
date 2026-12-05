@@ -136,48 +136,74 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 .gallery figure .pic{border-width:1.5px}
 .narr .pic{width:110px}
 
-/* ===== INTRO 4 SAAT ===== */
-#intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden;cursor:pointer;animation:introOut .6s ease-in 3.4s forwards}
-#intro .bg{position:absolute;inset:-4%;background:url(img/bg-night.jpg) center/cover;opacity:0;filter:blur(8px) brightness(.5);transform:scale(1.18);animation:bgIn 3.2s cubic-bezier(.2,.7,.2,1) .35s forwards}
-#intro .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(90,0,10,.55) 75%,#000 100%);animation:beat 1s ease-in-out .4s infinite}
-#intro .fog{position:absolute;left:-50%;width:200%;height:45%;bottom:-5%;background:radial-gradient(ellipse at 20% 60%,rgba(190,200,230,.35),transparent 55%),radial-gradient(ellipse at 60% 50%,rgba(190,200,230,.28),transparent 50%),radial-gradient(ellipse at 90% 70%,rgba(190,200,230,.3),transparent 55%);filter:blur(10px);animation:fog 6s linear infinite}
-#intro .fog.f2{bottom:15%;height:35%;opacity:.6;animation-duration:9s;animation-direction:reverse}
-#intro .eyes{position:absolute;display:flex;gap:26px;opacity:0;animation:eyes 1.6s ease-in-out forwards}
+/* ===== INTRO 7 SAAT + BUNYI ===== */
+#intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden}
+#intro.play{animation:introOut .7s ease-in 6.3s forwards}
+#intro .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;transition:opacity .5s}
+#intro.play .gate{opacity:0;pointer-events:none}
+#intro .gate button{font-family:'Cinzel',serif;font-weight:800;font-size:1.25rem;letter-spacing:2px;color:#eef0ff;background:linear-gradient(180deg,#3b3a8f,#1c1a50);border:2px solid #b9b4ff;border-radius:14px;padding:16px 30px;cursor:pointer;box-shadow:0 0 22px rgba(124,92,255,.7);animation:pulseBtn 1.6s ease-in-out infinite}
+#intro .gate a{color:rgba(255,255,255,.5);font-size:.9rem;cursor:pointer;text-decoration:underline}
+#intro .gate small{color:rgba(255,255,255,.45)}
+#intro .bg{position:absolute;inset:-4%;background:url(img/bg-night.jpg) center/cover;opacity:0;filter:blur(8px) brightness(.5);transform:scale(1.2)}
+#intro.play .bg{animation:bgIn 5s cubic-bezier(.2,.7,.2,1) .6s forwards}
+#intro .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(90,0,10,.55) 75%,#000 100%);opacity:.8}
+#intro.play .vig{animation:beat .9s ease-in-out .3s infinite}
+#intro .fog{position:absolute;left:-50%;width:200%;height:45%;bottom:-5%;background:radial-gradient(ellipse at 20% 60%,rgba(190,200,230,.35),transparent 55%),radial-gradient(ellipse at 60% 50%,rgba(190,200,230,.28),transparent 50%),radial-gradient(ellipse at 90% 70%,rgba(190,200,230,.3),transparent 55%);filter:blur(10px);animation:fog 8s linear infinite}
+#intro .fog.f2{bottom:15%;height:35%;opacity:.6;animation-duration:12s;animation-direction:reverse}
+#intro .eyes{position:absolute;display:flex;gap:26px;animation:blink 3.5s infinite}
+#intro.play .eyes{animation:eyes 3.2s ease-in-out forwards}
 #intro .eyes i{width:22px;height:9px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 12px 4px #ff0000,0 0 34px 10px rgba(255,0,0,.55);transform:rotate(12deg)}
 #intro .eyes i+i{transform:rotate(-12deg)}
 #intro .e1{left:18%;top:40%}
-#intro .e2{right:16%;top:46%;animation-delay:.25s}
+#intro .e2{right:16%;top:46%;animation-delay:.4s!important}
 #intro .e2 i{width:16px;height:7px}
-#intro .flash{position:absolute;inset:0;background:#e8ecff;opacity:0;animation:flash 3.4s linear forwards}
-#intro .bolt{position:absolute;top:0;left:62%;width:120px;height:55%;opacity:0;animation:flash 3.4s linear forwards}
-#intro .embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px #ff7a00;animation:ember linear forwards}
-#intro .ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;animation:shake .45s 1.05s}
-#intro .t1{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.6em;color:#c9c3ff;font-size:clamp(.9rem,3.2vw,1.5rem);opacity:0;animation:fadeUp .8s ease-out 1.2s forwards}
-#intro .t2{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(3rem,14vw,8.5rem);line-height:1;margin:.1em 0;background:linear-gradient(180deg,#ffffff 0%,#d9dcff 45%,#8e86c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(150,130,255,.75)) drop-shadow(0 4px 0 #120c2b);opacity:0;letter-spacing:.5em;animation:titleIn 1.1s cubic-bezier(.2,.8,.2,1) 1.35s forwards}
-#intro .t3{font-family:'Baloo 2',sans-serif;font-weight:700;color:#ffb4b4;font-size:clamp(1rem,4vw,1.6rem);text-shadow:0 0 12px #ff0033;opacity:0;animation:fadeUp .7s ease-out 2.35s forwards}
-#intro .skip{position:absolute;bottom:16px;width:100%;text-align:center;font-size:.85rem;color:rgba(255,255,255,.45);opacity:0;animation:fadeUp .5s 1.5s forwards}
+#intro .flash,#intro .bolt{position:absolute;opacity:0}
+#intro .flash{inset:0;background:#e8ecff}
+#intro .bolt{top:0;left:62%;width:120px;height:55%}
+#intro .bolt.b2{left:24%;width:90px;height:45%;transform:scaleX(-1)}
+#intro.play .flash{animation:flash 7s linear forwards}
+#intro.play .bolt{animation:flash1 7s linear forwards}
+#intro.play .bolt.b2{animation:flash2 7s linear forwards}
+#intro .embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px #ff7a00;opacity:0}
+#intro.play .embers i{animation:ember linear infinite}
+#intro .ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#intro.play .ttl{animation:shake .5s 1.75s,shake .5s 4.2s}
+#intro .t1,#intro .t2,#intro .t3,#intro .skip{opacity:0}
+#intro .t1{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.6em;color:#c9c3ff;font-size:clamp(.9rem,3.2vw,1.5rem)}
+#intro .t2{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(3rem,14vw,8.5rem);line-height:1;margin:.1em 0;background:linear-gradient(180deg,#ffffff 0%,#d9dcff 45%,#8e86c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(150,130,255,.75)) drop-shadow(0 4px 0 #120c2b);letter-spacing:.5em}
+#intro .t3{font-family:'Baloo 2',sans-serif;font-weight:700;color:#ffb4b4;font-size:clamp(1rem,4vw,1.6rem);text-shadow:0 0 12px #ff0033}
+#intro .skip{position:absolute;bottom:16px;width:100%;text-align:center;font-size:.85rem;color:rgba(255,255,255,.45);cursor:pointer}
+#intro.play .t1{animation:fadeUp 1s ease-out 2.1s forwards}
+#intro.play .t2{animation:titleIn 1.6s cubic-bezier(.2,.8,.2,1) 2.3s forwards,glowPulse 1.8s ease-in-out 4.2s infinite}
+#intro.play .t3{animation:fadeUp .9s ease-out 4.4s forwards}
+#intro.play .skip{animation:fadeUp .5s 1s forwards}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 16px rgba(124,92,255,.5)}50%{box-shadow:0 0 34px rgba(160,130,255,.95)}}
+@keyframes blink{0%,44%,52%,100%{opacity:1}48%{opacity:0}}
 @keyframes bgIn{to{opacity:1;filter:blur(0) brightness(.9);transform:scale(1)}}
 @keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
-@keyframes beat{0%,100%{opacity:.75}12%{opacity:1}24%{opacity:.8}36%{opacity:1}}
+@keyframes beat{0%,100%{opacity:.7}12%{opacity:1}24%{opacity:.78}36%{opacity:1}}
 @keyframes fog{from{transform:translateX(0)}to{transform:translateX(25%)}}
-@keyframes eyes{0%{opacity:0}25%{opacity:1}45%{opacity:1}52%{opacity:.05}58%{opacity:1}100%{opacity:.85}}
-@keyframes flash{0%,29%{opacity:0}30%{opacity:.95}32%{opacity:.1}34%{opacity:.8}38%{opacity:0}100%{opacity:0}}
-@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+@keyframes eyes{0%,55%{opacity:1}60%{opacity:.05}65%{opacity:1}100%{opacity:.6}}
+@keyframes flash{0%,24.5%{opacity:0}25%{opacity:.95}26%{opacity:.1}27.5%{opacity:.8}31%{opacity:0}59.5%{opacity:0}60%{opacity:.9}61.5%{opacity:0}62.5%{opacity:.6}66%{opacity:0}100%{opacity:0}}
+@keyframes flash1{0%,24.5%{opacity:0}25%{opacity:1}31%{opacity:0}100%{opacity:0}}
+@keyframes flash2{0%,59.5%{opacity:0}60%{opacity:1}66%{opacity:0}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes titleIn{0%{opacity:0;letter-spacing:.5em;transform:scale(1.25)}60%{opacity:1}100%{opacity:1;letter-spacing:.02em;transform:scale(1)}}
+@keyframes titleIn{0%{opacity:0;letter-spacing:.5em;transform:scale(1.3)}60%{opacity:1}100%{opacity:1;letter-spacing:.02em;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{opacity:1;filter:drop-shadow(0 0 18px rgba(150,130,255,.75)) drop-shadow(0 4px 0 #120c2b)}50%{opacity:1;filter:drop-shadow(0 0 34px rgba(255,60,90,.85)) drop-shadow(0 4px 0 #120c2b)}}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-105vh);opacity:0}}
-@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important}}
 </style>
 </head>
 <body class="night">
 
 <div class="scene"></div>
-<div id="intro" title="Ketik untuk langkau">
+<div id="intro">
   <div class="bg"></div>
   <div class="fog f2"></div><div class="fog"></div>
   <div class="eyes e1"><i></i><i></i></div>
   <div class="eyes e2"><i></i><i></i></div>
   <svg class="bolt" viewBox="0 0 120 400" preserveAspectRatio="none"><path d="M70 0 L40 150 L68 150 L30 290 L58 290 L20 400" stroke="#eef2ff" stroke-width="5" fill="none" style="filter:drop-shadow(0 0 10px #a5b4fc)"/></svg>
+  <svg class="bolt b2" viewBox="0 0 120 400" preserveAspectRatio="none"><path d="M60 0 L82 120 L52 130 L88 260 L60 265 L95 400" stroke="#eef2ff" stroke-width="5" fill="none" style="filter:drop-shadow(0 0 10px #a5b4fc)"/></svg>
   <div class="flash"></div>
   <div class="vig"></div>
   <div class="embers"></div>
@@ -186,16 +212,83 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
     <div class="t2">WEREWOLF</div>
     <div class="t3">Siapakah serigala di antara kita?</div>
   </div>
-  <div class="skip">ketik untuk langkau</div>
+  <div class="gate">
+    <button id="introGo">🔊 MASUK KE KAMPUNG</button>
+    <small>Kuatkan bunyi untuk pengalaman penuh</small>
+    <a id="introNo">masuk tanpa intro</a>
+  </div>
+  <div class="skip" id="introSkip">ketik untuk langkau</div>
 </div>
 <script>
 (function(){
   var el=document.getElementById('intro'); if(!el) return;
   var em=el.querySelector('.embers');
-  for(var i=0;i<28;i++){var d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(2.2+Math.random()*2)+'s';d.style.animationDelay=(Math.random()*1.8)+'s';var z=2+Math.random()*4;d.style.width=d.style.height=z+'px';em.appendChild(d);}
-  var gone=false;function end(){if(gone)return;gone=true;el.style.transition='opacity .35s';el.style.opacity='0';setTimeout(function(){el.remove();},380);}
-  el.addEventListener('click',end);
-  setTimeout(function(){el.remove();},4000);
+  for(var i=0;i<32;i++){var d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(2.5+Math.random()*2.5)+'s';d.style.animationDelay=(Math.random()*3)+'s';var z=2+Math.random()*4;d.style.width=d.style.height=z+'px';em.appendChild(d);}
+
+  /* ---------- Bunyi (Web Audio, dijana kod) ---------- */
+  var ac=null, master=null, rev=null;
+  function noiseBuf(sec){var b=ac.createBuffer(1,ac.sampleRate*sec,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+  function makeReverb(sec){var len=ac.sampleRate*sec,b=ac.createBuffer(2,len,ac.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}var cv=ac.createConvolver();cv.buffer=b;return cv;}
+  function env(g,t,a,peak,hold,rel){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(0.0001,t+a+hold+rel);}
+  function drone(t0){
+    [55,55.6,82.4,41.2].forEach(function(f,i){
+      var o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();
+      o.type=i==3?'sine':'sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(180,t0);lp.frequency.linearRampToValueAtTime(900,t0+5.5);
+      g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(i==3?0.22:0.07,t0+2.2);g.gain.setValueAtTime(i==3?0.22:0.07,t0+6);g.gain.exponentialRampToValueAtTime(0.0001,t0+7.2);
+      o.connect(lp);lp.connect(g);g.connect(master);o.start(t0);o.stop(t0+7.4);});
+    /* tali tegang (disonan) yang membengkak */
+    [233.1,246.9,349.2].forEach(function(f){
+      var o=ac.createOscillator(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+      o.type='triangle';o.frequency.value=f;lfo.frequency.value=6;lg.gain.value=3;lfo.connect(lg);lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001,t0+1.5);g.gain.exponentialRampToValueAtTime(0.025,t0+5.8);g.gain.exponentialRampToValueAtTime(0.0001,t0+7);
+      o.connect(g);g.connect(master);g.connect(rev);o.start(t0+1.5);lfo.start(t0+1.5);o.stop(t0+7.2);lfo.stop(t0+7.2);});
+  }
+  function thump(t,vol){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(38,t+0.18);env(g,t,0.008,vol,0.02,0.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.3);}
+  function heartbeat(t0){var t=t0+0.2,gap=1.0;while(t<t0+6.3){thump(t,0.55);thump(t+0.22,0.38);t+=gap;gap=Math.max(0.55,gap*0.9);}}
+  function thunder(t,vol){
+    var n=ac.createBufferSource();n.buffer=noiseBuf(3.5);var lp=ac.createBiquadFilter(),g=ac.createGain();
+    lp.type='lowpass';lp.frequency.setValueAtTime(2500,t);lp.frequency.exponentialRampToValueAtTime(140,t+2.5);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.03);g.gain.exponentialRampToValueAtTime(vol*0.4,t+0.4);g.gain.exponentialRampToValueAtTime(vol*0.6,t+0.7);g.gain.exponentialRampToValueAtTime(0.0001,t+3.2);
+    n.connect(lp);lp.connect(g);g.connect(master);g.connect(rev);n.start(t);n.stop(t+3.5);}
+  function howl(t,base,dur,vol){
+    var o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),vib=ac.createOscillator(),vg=ac.createGain();
+    var bp1=ac.createBiquadFilter(),bp2=ac.createBiquadFilter(),mix=ac.createGain();
+    o.type='sawtooth';o2.type='sine';
+    var f=o.frequency;f.setValueAtTime(base*0.7,t);f.exponentialRampToValueAtTime(base*1.25,t+dur*0.25);f.linearRampToValueAtTime(base*1.32,t+dur*0.6);f.exponentialRampToValueAtTime(base*0.85,t+dur);
+    var f2=o2.frequency;f2.setValueAtTime(base*0.7,t);f2.exponentialRampToValueAtTime(base*1.25,t+dur*0.25);f2.linearRampToValueAtTime(base*1.32,t+dur*0.6);f2.exponentialRampToValueAtTime(base*0.85,t+dur);
+    vib.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(base*0.03,t+dur*0.5);vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+    bp1.type='bandpass';bp1.frequency.value=base*2.2;bp1.Q.value=4;bp2.type='bandpass';bp2.frequency.value=base*3.6;bp2.Q.value=6;
+    o.connect(bp1);o.connect(bp2);bp1.connect(mix);bp2.connect(mix);o2.connect(mix);mix.gain.value=1;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*0.2);g.gain.setValueAtTime(vol,t+dur*0.7);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    mix.connect(g);g.connect(master);g.connect(rev);
+    [o,o2,vib].forEach(function(x){x.start(t);x.stop(t+dur+0.1);});
+  }
+  function playSound(){
+    try{
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      master=ac.createGain();master.gain.value=0.9;var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+      rev=makeReverb(3.2);var rg=ac.createGain();rg.gain.value=0.55;rev.connect(rg);rg.connect(comp);
+      var t0=ac.currentTime+0.05;
+      drone(t0);heartbeat(t0);
+      howl(t0+0.5,330,2.6,0.16);           /* lolongan jauh */
+      howl(t0+1.1,290,2.4,0.07);           /* serigala kedua menyahut */
+      thunder(t0+1.75,0.9);
+      howl(t0+3.6,360,3.0,0.24);           /* lolongan utama */
+      howl(t0+3.9,300,2.8,0.1);
+      thunder(t0+4.2,0.7);
+    }catch(e){}
+  }
+  function stopSound(){ if(!ac) return; try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value,ac.currentTime); master.gain.linearRampToValueAtTime(0,ac.currentTime+0.4); setTimeout(function(){ac.close();},600);}catch(e){} }
+
+  var gone=false;
+  function end(){ if(gone) return; gone=true; stopSound(); el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(function(){el.remove();},450); }
+  document.getElementById('introGo').addEventListener('click',function(){
+    el.classList.add('play'); playSound();
+    setTimeout(function(){ gone=true; el.remove(); }, 7000);
+    setTimeout(function(){ if(ac){ try{ac.close();}catch(e){} } }, 7600);
+  });
+  document.getElementById('introNo').addEventListener('click',end);
+  document.getElementById('introSkip').addEventListener('click',end);
 })();
 </script>
 
