@@ -451,12 +451,15 @@ function hostTop(){
     <div class="row"><span class="chip">${stat}</span><span class="chip">👥 ${alive().length}/${S.players.length} hidup</span>
     <button class="btn alt sm" data-act="tog" data-arg="chat" title="Mod Jarak Jauh">💬 Chat ${r.settings.chat?"HIDUP":"MATI"}</button>
     ${r.status!=="lobby"?`<button class="btn alt sm" data-act="reset">↺ Lobi</button>`:""}
+    <a class="btn alt sm" href="https://console.firebase.google.com/project/werewolf-70004/firestore" target="_blank" rel="noopener" title="Semak baki kuota di Firebase (tab Usage)">📊 Kuota</a>
+    <button class="btn alt sm" data-act="newroom" title="Tutup bilik ini dan cipta bilik baharu">🆕 Bilik Baharu</button>
     <button class="btn alt sm" data-act="fs">⛶</button></div>
   </div></div>`;
 }
 
 function renderHost(){
   const r = S.room, st = r.settings, n = S.players.length;
+  if(r.status === "closed"){ $app.innerHTML = `<div class="wrap"><div class="card center"><h2>Bilik ${S.code} telah ditutup</h2><button class="btn" data-act="create">🆕 Cipta Bilik Baharu</button></div></div>`; return; }
   let body = "";
   if(r.status === "lobby"){
     const special = st.wolves + (st.seer?1:0) + (st.doctor?1:0);
@@ -642,6 +645,9 @@ function renderPlayer(){
   const my = type => acts(type).find(a => a.by === S.pid)?.target;
   let body = "";
 
+  if(r.status === "closed"){
+    $app.innerHTML = `<div class="wrap"><div class="card center"><div class="hero">${pic("ch-narrator")}</div><h2>Bilik ini telah ditutup</h2><p class="muted">Pencerita telah memulakan bilik baharu. Imbas kod QR yang baharu untuk sertai semula.</p><a class="btn" href="${location.pathname}">Ke laman utama</a></div></div>`; return;
+  }
   if(r.status === "lobby"){
     body = `<div class="card center"><div class="hero">${pic("ch-narrator")}</div><h2>Selamat datang, ${esc(m.name)}!</h2>
       <p class="muted">Menunggu pencerita mengagihkan watak…</p>
@@ -754,7 +760,7 @@ const hue = str => { let h = 0; for(const c of String(str)) h = (h * 31 + c.char
 const hhmm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 
 function renderChat(){
-  const show = S.room && chatOn() && S.mode !== "home" && (S.mode === "host" || !!me());
+  const show = S.room && S.room.status !== "closed" && chatOn() && S.mode !== "home" && (S.mode === "host" || !!me());
   if(!show){ $dock.hidden = true; return; }
   $dock.hidden = false;
   $dock.className = S.mode === "host" ? "host" : "";
@@ -817,6 +823,12 @@ const H = {
   reset: () => resetGame(),
   fs: () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} },
   peek: () => { S.peek = !S.peek; render(); },
+  newroom: async () => {
+    if(!confirm("Tutup bilik " + S.code + " dan cipta bilik baharu?\nSemua pemain perlu imbas kod QR baharu.")) return;
+    try{ await updateDoc(roomRef(S.code), { status:"closed" }); }catch(e){}
+    LS.del("ww_host_" + S.code);
+    createRoom().catch(e => toast("Gagal: " + e.message));
+  },
   act: arg => { const [type, target] = arg.split("|"); doAct(type, target).catch(e => toast("Gagal: "+e.message)); }
 };
 $app.addEventListener("click", e => {
