@@ -683,7 +683,8 @@ function roleCard(m){
   const R = ROLES[m.role];
   const mates = m.role==="wolf" ? S.players.filter(p=>p.role==="wolf" && p.id!==m.id).map(p=>esc(p.name)+(p.alive?"":" 💀")) : [];
   return `<div class="rolecard">${pic(R.sym)}<div class="muted">Anda ialah</div><h2>${R.name}</h2><p>${R.desc}</p>
-    ${m.role==="wolf" ? `<p><b>Rakan serigala:</b> ${mates.length?mates.join(", "):"tiada — anda bersendirian!"}</p>` : ""}</div>`;
+    ${m.role==="wolf" ? `<p><b>Rakan serigala:</b> ${mates.length?mates.join(", "):"tiada — anda bersendirian!"}</p>` : ""}
+    <button class="btn alt sm" data-act="roleinfo" data-arg="${m.role}" style="margin-bottom:10px">📜 Peranan penuh</button></div>`;
 }
 function choiceList(list, type, sel, extra = () => ""){
   return `<div class="choices">${list.map(p=>`<button class="choice ${sel===p.id?"sel":""}" data-act="act" data-arg="${type}|${p.id}">${esc(p.name)}${p.id===S.pid?" (saya)":""}${extra(p)}</button>`).join("")}</div>`;
@@ -705,6 +706,8 @@ function renderPlayer(){
   if(r.status === "lobby"){
     body = `<div class="card center"><div class="hero">${pic("ch-narrator")}</div><h2>Selamat datang, ${esc(m.name)}!</h2>
       <p class="muted">Menunggu pencerita mengagihkan watak…</p>
+      <h3 style="margin-top:14px">Kenali watak</h3><p class="muted" style="margin-top:0">Ketik untuk baca peranan setiap watak.</p>
+      <div class="prog" style="justify-content:center;margin-bottom:14px">${["wolf","seer","doctor","villager"].map(k=>`<div class="p" data-act="roleinfo" data-arg="${k}" style="cursor:pointer">${pic(ROLES[k].sym)}<span>${ROLES[k].name}</span></div>`).join("")}</div>
       <div class="chips" style="justify-content:center">${S.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join("")}</div></div>`;
   }
   else if(r.status === "roles"){
@@ -748,7 +751,7 @@ function renderPlayer(){
     body = `<div class="card">${winnerBlock(r.winner)}<h2 class="center">${won?"🏆 Pasukan anda menang!":"😔 Pasukan anda kalah"}</h2></div><div class="card"><h3>Siapa sebenarnya siapa</h3>${rolesTable()}</div>`;
   }
   const modal = S.peek && m.role && r.status!=="roles" ? `<div class="modal" data-act="peek"><div class="card">${roleCard(m)}<button class="btn alt block" data-act="peek">Tutup</button></div></div>` : "";
-  $app.innerHTML = `<div class="wrap">${top}${body}</div>${modal}`;
+  $app.innerHTML = `<div class="wrap">${top}${body}</div>${modal}${roleInfoModal()}`;
 }
 
 
