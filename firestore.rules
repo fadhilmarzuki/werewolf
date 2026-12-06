@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Passcode pencerita — disimpan di werewolf_config/secret (medan: pass).
+    // Tiada sesiapa boleh membaca atau menukarnya dari laman web.
+    // Tukar passcode hanya melalui Firebase Console.
+    function secret() {
+      return get(/databases/$(database)/documents/werewolf_config/secret).data.pass;
+    }
+    function roomPath(code) {
+      return /databases/$(database)/documents/werewolf_rooms/$(code);
+    }
+
+    match /werewolf_config/{doc} {
+      allow read, write: if false;
+    }
+
+    match /werewolf_rooms/{code} {
+      allow read: if true;
+      // Cipta bilik: mesti disertai passcode yang betul (private/auth)
+      allow create: if getAfter(/databases/$(database)/documents/werewolf_rooms/$(code)/private/auth).data.pass == secret();
+      // Kemas kini bilik: menghidupkan chat memerlukan passcode (private/chat)
+      allow update: if request.resource.data.get('settings', {}).get('chat', false) != true
+                    || resource.data.get('settings', {}).get('chat', false) == true
+                    || existsAfter(/databases/$(database)/documents/werewolf_rooms/$(code)/private/chat);
+      allow delete: if false;
+
+      match /private/{doc} {
+        allow read: if false;
+        allow create, update: if request.resource.data.pass == secret();
+        allow delete: if false;
+      }
+
+      match /players/{id} { allow read, write: if true; }
+      match /actions/{id} { allow read, write: if true; }
+
+      // Mesej chat: hanya jika chat dihidupkan, maksimum 200 aksara, tidak boleh diedit/dipadam
+      match /{chat}/{msg} {
+        allow read: if chat.matches('chat_.*');
+        allow create: if chat.matches('chat_.*')
+                      && get(roomPath(code)).data.settings.chat == true
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() <= 200;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -400,6 +400,7 @@ function renderHome(){
     <div class="card">
       <h3>🎙️ Saya Pencerita</h3>
       <p class="muted">Cipta bilik baharu dan paparkan kod QR untuk pemain.</p>
+      <input id="passIn" class="txt" type="password" placeholder="🔒 Passcode pencerita" autocomplete="off" value="${esc(LS.get("ww_pass")||"")}" style="margin-bottom:10px">
       <button class="btn block" data-act="create">Cipta Bilik Permainan</button>
     </div>
     <div class="card">
@@ -422,12 +423,25 @@ function renderNoConfig(){
   </div></div>`;
 }
 
+function getPass(){
+  const el = document.getElementById("passIn");
+  let p = (el && el.value.trim()) || LS.get("ww_pass") || "";
+  if(!p) p = (prompt("Masukkan passcode pencerita:") || "").trim();
+  return p;
+}
 async function createRoom(){
+  const pass = getPass();
+  if(!pass) return toast("Passcode diperlukan untuk cipta bilik");
   let code;
   for(let i=0;i<10;i++){ code = rid(4); if(!(await getDoc(roomRef(code))).exists()) break; }
   const hostKey = rid(12);
-  await setDoc(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true, chat:false }, game:1,
+  const b = writeBatch(db);
+  b.set(doc(db, COL, code, "private", "auth"), { pass });
+  b.set(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true, chat:false }, game:1,
     lastDeath:null, lastElim:null, winner:null, createdAt:serverTimestamp() });
+  try{ await b.commit(); }
+  catch(e){ LS.del("ww_pass"); return toast(/permission/i.test(e.message) ? "❌ Passcode salah" : "Gagal: " + e.message); }
+  LS.set("ww_pass", pass);
   LS.set("ww_host_"+code, hostKey);
   location.href = location.pathname + "?host=" + code;
 }
@@ -449,7 +463,7 @@ function hostTop(){
   return `<div class="card slim"><div class="row" style="justify-content:space-between">
     <div class="narr">${pic("ch-narrator")}<div><div class="muted">Pencerita · Bilik</div><div class="code" style="font-size:2rem;letter-spacing:6px">${S.code}</div></div></div>
     <div class="row"><span class="chip">${stat}</span><span class="chip">👥 ${alive().length}/${S.players.length} hidup</span>
-    <button class="btn alt sm" data-act="tog" data-arg="chat" title="Mod Jarak Jauh">💬 Chat ${r.settings.chat?"HIDUP":"MATI"}</button>
+    <button class="btn ${r.settings.chat?"green":"alt"} sm" data-act="chat" title="Ruang chat untuk permainan jarak jauh">💬 Chat: ${r.settings.chat?"HIDUP":"MATI"}</button>
     ${r.status!=="lobby"?`<button class="btn alt sm" data-act="reset">↺ Lobi</button>`:""}
     <a class="btn alt sm" href="https://console.firebase.google.com/project/werewolf-70004/firestore" target="_blank" rel="noopener" title="Semak baki kuota di Firebase (tab Usage)">📊 Kuota</a>
     <button class="btn alt sm" data-act="newroom" title="Tutup bilik ini dan cipta bilik baharu">🆕 Bilik Baharu</button>
@@ -482,7 +496,6 @@ function renderHost(){
         <div class="setting"><div class="lbl">${pic("ch-seer")}Penilik</div><button class="toggle ${st.seer?"on":""}" data-act="tog" data-arg="seer"></button></div>
         <div class="setting"><div class="lbl">${pic("ch-doctor")}Doktor</div><button class="toggle ${st.doctor?"on":""}" data-act="tog" data-arg="doctor"></button></div>
         <div class="setting"><div class="lbl">${pic("ch-villager")}Orang Kampung</div><b style="font-size:1.3rem">${vill}</b></div>
-        <div class="setting"><div class="lbl"><span style="font-size:1.6rem;width:44px;text-align:center">📡</span><div>Mod Jarak Jauh<br><small class="muted">Buka ruang chat untuk pemain</small></div></div><button class="toggle ${st.chat?"on":""}" data-act="tog" data-arg="chat"></button></div>
         <p class="muted" style="margin-top:10px">Cadangan: 1 serigala bagi setiap 4–5 pemain. Minimum 4 pemain.</p>
         <button class="btn block" data-act="assign" ${ok?"":"disabled"}>🎲 Agih Watak Secara Rawak</button>
       </div>
@@ -823,6 +836,23 @@ const H = {
   reset: () => resetGame(),
   fs: () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} },
   peek: () => { S.peek = !S.peek; render(); },
+  chat: async () => {
+    const on = !!S.room.settings?.chat;
+    if(on) return updateDoc(roomRef(S.code), { "settings.chat": false });
+    try{ await updateDoc(roomRef(S.code), { "settings.chat": true }); return; }   // bilik yang sudah dibenarkan
+    catch(e){ if(!/permission/i.test(e.message)) return toast("Gagal: " + e.message); }
+    let pass = LS.get("ww_pass") || "";
+    for(let attempt = 0; attempt < 2; attempt++){
+      if(!pass) pass = (prompt("🔒 Masukkan passcode untuk buka ruang chat:") || "").trim();
+      if(!pass) return;
+      try{
+        const b = writeBatch(db);
+        b.set(doc(db, COL, S.code, "private", "chat"), { pass });
+        b.update(roomRef(S.code), { "settings.chat": true });
+        await b.commit(); LS.set("ww_pass", pass); return;
+      }catch(e){ LS.del("ww_pass"); pass = ""; if(!/permission/i.test(e.message)) return toast("Gagal: " + e.message); toast("❌ Passcode salah"); }
+    }
+  },
   newroom: async () => {
     if(!confirm("Tutup bilik " + S.code + " dan cipta bilik baharu?\nSemua pemain perlu imbas kod QR baharu.")) return;
     try{ await updateDoc(roomRef(S.code), { status:"closed" }); }catch(e){}
