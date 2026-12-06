@@ -515,6 +515,9 @@ function renderHost(){
         <div id="qrBox" class="qr"></div>
         <div class="code" style="margin-top:10px">${S.code}</div>
         <div class="link">${esc(url)}</div>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <a class="btn green sm" href="https://wa.me/?text=${encodeURIComponent("🐺🌙 Jom main *Serigala Jadian*!\n\nKetik pautan ini untuk sertai kampung:\n" + url + "\n\nKod bilik: *" + S.code + "*")}" target="_blank" rel="noopener">📤 Kongsi ke WhatsApp</a>
+          <button class="btn alt sm" data-act="copylink">📋 Salin pautan</button></div>
         <h3 style="margin-top:14px">Penduduk kampung (${n})</h3>
         <div class="chips" style="justify-content:center">${S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-act="kick" data-arg="${p.id}" title="Keluarkan">×</button></span>`).join("") || `<span class="muted">Menunggu pemain…</span>`}</div>
       </div>
@@ -880,6 +883,7 @@ const H = {
   reset: () => resetGame(),
   fs: () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} },
   peek: () => { S.peek = !S.peek; render(); },
+  copylink: async () => { const u = location.origin + location.pathname + "?room=" + S.code; try{ await navigator.clipboard.writeText(u); toast("✅ Pautan disalin"); }catch(e){ prompt("Salin pautan ini:", u); } },
   roleinfo: k => { S.roleInfo = (k && k !== S.roleInfo) ? k : null; render(); },
   chat: async () => {
     const on = !!S.room.settings?.chat;
