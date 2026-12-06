@@ -325,6 +325,7 @@ const pRef = id => doc(db, COL, S.code, "players", id);
 const aRef = id => doc(db, COL, S.code, "actions", id);
 function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 
+LS.del("ww_pass");   // passcode tidak lagi disimpan pada peranti
 const S = { mode:"home", code:null, room:null, players:[], actions:[], pid:null, playersLoaded:false, peek:false, showRoles:false, showNight:false, qrNode:null };
 
 const alive = () => S.players.filter(p => p.alive);
@@ -830,7 +831,7 @@ const H = {
     if(on) return updateDoc(roomRef(S.code), { "settings.chat": false });
     try{ await updateDoc(roomRef(S.code), { "settings.chat": true }); return; }   // bilik yang sudah dibenarkan
     catch(e){ if(!/permission/i.test(e.message)) return toast("Gagal: " + e.message); }
-    let pass = LS.get("ww_pass") || "";
+    let pass = "";
     for(let attempt = 0; attempt < 2; attempt++){
       if(!pass) pass = (prompt("🔒 Masukkan passcode untuk buka ruang chat:") || "").trim();
       if(!pass) return;
@@ -838,8 +839,8 @@ const H = {
         const b = writeBatch(db);
         b.set(doc(db, COL, S.code, "private", "chat"), { pass });
         b.update(roomRef(S.code), { "settings.chat": true });
-        await b.commit(); LS.set("ww_pass", pass); return;
-      }catch(e){ LS.del("ww_pass"); pass = ""; if(!/permission/i.test(e.message)) return toast("Gagal: " + e.message); toast("❌ Passcode salah"); }
+        await b.commit(); return;
+      }catch(e){ pass = ""; if(!/permission/i.test(e.message)) return toast("Gagal: " + e.message); toast("❌ Passcode salah"); }
     }
   },
   newroom: async () => {
