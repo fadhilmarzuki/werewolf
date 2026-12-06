@@ -189,6 +189,44 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 @keyframes titleIn{0%{opacity:0;letter-spacing:.5em;transform:scale(1.3)}60%{opacity:1}100%{opacity:1;letter-spacing:.02em;transform:scale(1)}}
 @keyframes glowPulse{0%,100%{opacity:1;filter:drop-shadow(0 0 18px rgba(150,130,255,.75)) drop-shadow(0 4px 0 #120c2b)}50%{opacity:1;filter:drop-shadow(0 0 34px rgba(255,60,90,.85)) drop-shadow(0 4px 0 #120c2b)}}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-105vh);opacity:0}}
+
+/* ===== Chat ===== */
+#app{min-height:0}
+#chatDock{width:100%;max-width:540px;margin:-30px auto 40px;padding:0 12px}
+#chatDock.host{max-width:1150px}
+.chat{padding:12px}
+.chat-head{display:flex;gap:6px;margin-bottom:8px}
+.chat-head .tab{flex:1;background:rgba(60,48,100,.45);border:1px solid #4a3a66;color:#ddd6fe;border-radius:10px;padding:8px;font:inherit;font-weight:700;text-align:center;cursor:pointer}
+.chat-head .tab.on{background:rgba(124,92,255,.35);border-color:#b9b4ff;color:#fff}
+.chat-head .tab.wolf.on{background:rgba(160,20,40,.45);border-color:#ff8a9a}
+.chat-head .tab b{background:#e11d48;color:#fff;border-radius:99px;padding:0 7px;font-size:.8rem;margin-left:4px}
+.chat-log{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:rgba(0,0,0,.25);border-radius:10px}
+#chatDock.host .chat-log{height:220px}
+.chat-log.wolf{background:rgba(60,0,10,.35)}
+.msg{max-width:82%;background:rgba(60,48,100,.55);border-radius:12px 12px 12px 4px;padding:6px 10px;align-self:flex-start}
+.msg.mine{align-self:flex-end;background:rgba(80,70,200,.55);border-radius:12px 12px 4px 12px}
+.msg.sys{background:rgba(245,158,11,.22);border:1px solid rgba(245,158,11,.5)}
+.chat-log.wolf .msg{background:rgba(120,20,35,.6)}
+.chat-log.wolf .msg.mine{background:rgba(170,30,50,.7)}
+.msg .who{font-weight:700;font-size:.82rem}
+.msg .who span{opacity:.55;font-weight:500;margin-left:4px}
+.msg .txt2{word-wrap:break-word;line-height:1.35}
+.chat-note{margin-top:8px;font-size:.92rem;color:#c4b5fd;text-align:center}
+.chat-in{display:flex;gap:8px;margin-top:8px}
+.chat-in .txt{padding:9px 12px;font-size:1rem}
+/* ===== Peralihan malam/siang ===== */
+#trans{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#trans.show{opacity:1}
+#trans.night{background:radial-gradient(ellipse at 50% 30%,rgba(40,40,110,.88),rgba(3,3,15,.97) 70%)}
+#trans.day{background:radial-gradient(ellipse at 50% 85%,rgba(255,190,90,.92),rgba(255,120,60,.85) 40%,rgba(60,30,60,.92) 85%)}
+#trans .tr-ico{font-size:5rem;line-height:1;filter:drop-shadow(0 0 25px rgba(255,255,255,.6))}
+#trans.night .tr-ico{animation:moonIn 2.6s ease-out}
+#trans.day .tr-ico{animation:sunRise 2.6s ease-out}
+#trans .tr-t1{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(2.2rem,9vw,5rem);letter-spacing:2px;margin-top:10px;text-shadow:0 0 24px rgba(167,139,250,.8)}
+#trans.day .tr-t1{color:#fff7e0;text-shadow:0 0 24px rgba(255,180,60,.9)}
+#trans .tr-t2{font-size:clamp(1rem,3.5vw,1.4rem);opacity:.85;margin-top:6px;padding:0 20px}
+@keyframes moonIn{from{transform:translateY(-40px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes sunRise{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body class="night">
@@ -237,6 +275,8 @@ h1,h2{letter-spacing:.5px;text-shadow:0 0 18px rgba(167,139,250,.35),0 2px 0 rgb
 </script>
 
 <div id="app"></div>
+<div id="chatDock" hidden></div>
+<div id="trans" hidden><div class="tr-in"><div class="tr-ico"></div><div class="tr-t1"></div><div class="tr-t2"></div></div></div>
 
 <script type="module">
 /* =========================================================
@@ -257,7 +297,7 @@ const firebaseConfig = {
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch, serverTimestamp }
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch, serverTimestamp, addDoc, query, orderBy, limitToLast }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const COL = "werewolf_rooms";
@@ -337,7 +377,14 @@ function render(){
   if(!r){ if(S.mode!=="home") $app.innerHTML = `<div class="wrap"><div class="card center"><h2>Bilik tidak dijumpai</h2><a class="btn" href="${location.pathname}">Ke laman utama</a></div></div>`; return; }
   const dayish = ["day","vote","voted"].includes(r.status) || (r.status==="ended" && r.winner==="village");
   document.body.className = dayish ? "day" : "night";
+  if(S.prevStatus !== undefined && S.prevStatus !== r.status){
+    if(r.status === "night"){ sfx("howl"); transition("night"); }
+    else if(S.prevStatus === "night" && (r.status === "day" || r.status === "ended")){ sfx("rooster"); transition("day"); }
+    CH.tab = null;
+  }
+  S.prevStatus = r.status;
   S.mode === "host" ? renderHost() : renderPlayer();
+  syncChat(); renderChat();
 }
 
 /* ================= LAMAN UTAMA ================= */
@@ -379,7 +426,7 @@ async function createRoom(){
   let code;
   for(let i=0;i<10;i++){ code = rid(4); if(!(await getDoc(roomRef(code))).exists()) break; }
   const hostKey = rid(12);
-  await setDoc(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true },
+  await setDoc(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true, chat:false }, game:1,
     lastDeath:null, lastElim:null, winner:null, createdAt:serverTimestamp() });
   LS.set("ww_host_"+code, hostKey);
   location.href = location.pathname + "?host=" + code;
@@ -402,6 +449,7 @@ function hostTop(){
   return `<div class="card slim"><div class="row" style="justify-content:space-between">
     <div class="narr">${pic("ch-narrator")}<div><div class="muted">Pencerita · Bilik</div><div class="code" style="font-size:2rem;letter-spacing:6px">${S.code}</div></div></div>
     <div class="row"><span class="chip">${stat}</span><span class="chip">👥 ${alive().length}/${S.players.length} hidup</span>
+    <button class="btn alt sm" data-act="tog" data-arg="chat" title="Mod Jarak Jauh">💬 Chat ${r.settings.chat?"HIDUP":"MATI"}</button>
     ${r.status!=="lobby"?`<button class="btn alt sm" data-act="reset">↺ Lobi</button>`:""}
     <button class="btn alt sm" data-act="fs">⛶</button></div>
   </div></div>`;
@@ -431,6 +479,7 @@ function renderHost(){
         <div class="setting"><div class="lbl">${pic("ch-seer")}Penilik</div><button class="toggle ${st.seer?"on":""}" data-act="tog" data-arg="seer"></button></div>
         <div class="setting"><div class="lbl">${pic("ch-doctor")}Doktor</div><button class="toggle ${st.doctor?"on":""}" data-act="tog" data-arg="doctor"></button></div>
         <div class="setting"><div class="lbl">${pic("ch-villager")}Orang Kampung</div><b style="font-size:1.3rem">${vill}</b></div>
+        <div class="setting"><div class="lbl"><span style="font-size:1.6rem;width:44px;text-align:center">📡</span><div>Mod Jarak Jauh<br><small class="muted">Buka ruang chat untuk pemain</small></div></div><button class="toggle ${st.chat?"on":""}" data-act="tog" data-arg="chat"></button></div>
         <p class="muted" style="margin-top:10px">Cadangan: 1 serigala bagi setiap 4–5 pemain. Minimum 4 pemain.</p>
         <button class="btn block" data-act="assign" ${ok?"":"disabled"}>🎲 Agih Watak Secara Rawak</button>
       </div>
@@ -543,7 +592,7 @@ async function resetGame(){
   const b = writeBatch(db);
   S.players.forEach(p => b.update(pRef(p.id), { role:null, alive:true }));
   S.actions.forEach(a => b.delete(aRef(a.id)));
-  b.update(roomRef(S.code), { status:"lobby", round:0, lastDeath:null, lastElim:null, winner:null });
+  b.update(roomRef(S.code), { status:"lobby", round:0, lastDeath:null, lastElim:null, winner:null, game:(S.room.game||1)+1 });
   await b.commit(); S.showRoles = false;
 }
 
@@ -642,6 +691,113 @@ function renderPlayer(){
   $app.innerHTML = `<div class="wrap">${top}${body}</div>${modal}`;
 }
 
+
+/* ================= BUNYI & PERALIHAN MALAM/SIANG ================= */
+const SFX = { howl:new Audio("audio/howl.mp3"), rooster:new Audio("audio/rooster.mp3") };
+Object.values(SFX).forEach(a => { a.preload = "auto"; });
+function sfx(k){ try{ const a = SFX[k]; a.currentTime = 0; a.volume = 1; const p = a.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+let sfxUnlocked = false;
+document.addEventListener("click", () => {           // buka kunci audio (iPhone/Android) pada ketikan pertama
+  if(sfxUnlocked) return; sfxUnlocked = true;
+  Object.values(SFX).forEach(a => { try{ a.muted = true; const p = a.play(); if(p && p.then) p.then(()=>{ a.pause(); a.currentTime = 0; a.muted = false; }).catch(()=>{ a.muted = false; }); else { a.pause(); a.muted = false; } }catch(e){} });
+}, true);
+let transT = null;
+function transition(kind){
+  const el = document.getElementById("trans"); if(!el) return;
+  el.className = kind; el.hidden = false;
+  el.querySelector(".tr-ico").textContent = kind === "night" ? "🌙" : "☀️";
+  el.querySelector(".tr-t1").textContent = kind === "night" ? "Malam Menjelma" : "Pagi Menjelma";
+  el.querySelector(".tr-t2").textContent = kind === "night" ? `Malam ke-${S.room.round} · Kampung tertidur… serigala mula berkeliaran` : "Kokokan ayam membangunkan kampung…";
+  void el.offsetWidth; el.classList.add("show");
+  clearTimeout(transT); transT = setTimeout(() => { el.classList.remove("show"); setTimeout(()=>{ el.hidden = true; }, 700); }, 2600);
+}
+
+/* ================= RUANG CHAT (Mod Jarak Jauh) ================= */
+const CH = { village:[], wolf:[], unV:null, unW:null, game:null, tab:null, lastSend:0, seen:{ village:0, wolf:0 } };
+const $dock = document.getElementById("chatDock");
+const chatOn = () => !!(S.room && S.room.settings && S.room.settings.chat);
+const isWolfViewer = () => S.mode === "host" || me()?.role === "wolf";
+const chatCol = ch => collection(db, COL, S.code, `chat_${ch}_${S.room.game || 1}`);
+
+function syncChat(){
+  const on = chatOn() && (S.mode === "host" || !!me());
+  const g = S.room?.game || 1;
+  if(CH.game !== g){ if(CH.unV){ CH.unV(); CH.unV = null; } if(CH.unW){ CH.unW(); CH.unW = null; } CH.village = []; CH.wolf = []; CH.game = g; }
+  if(on && !CH.unV) CH.unV = onSnapshot(query(chatCol("village"), orderBy("ts"), limitToLast(80)), qs => { CH.village = qs.docs.map(d => ({ id:d.id, ...d.data() })); renderChat(); });
+  if(!on && CH.unV){ CH.unV(); CH.unV = null; CH.village = []; }
+  const w = on && isWolfViewer() && S.room.status !== "lobby";
+  if(w && !CH.unW) CH.unW = onSnapshot(query(chatCol("wolf"), orderBy("ts"), limitToLast(80)), qs => { CH.wolf = qs.docs.map(d => ({ id:d.id, ...d.data() })); renderChat(); });
+  if(!w && CH.unW){ CH.unW(); CH.unW = null; CH.wolf = []; }
+}
+function activeTab(){
+  if(CH.tab && (CH.tab === "village" || CH.unW)) return CH.tab;
+  if(S.mode !== "host" && S.room.status === "night" && me()?.role === "wolf") return "wolf";
+  return "village";
+}
+function canWrite(ch){
+  const st = S.room.status;
+  if(S.mode === "host") return ch === "village";
+  const m = me(); if(!m) return false;
+  if(!m.alive) return false;
+  if(ch === "village") return st !== "night";
+  return st === "night" && m.role === "wolf";
+}
+function chatNote(ch){
+  const st = S.room.status, m = me();
+  if(S.mode === "host") return ch === "wolf" ? "🔒 Perbualan rahsia kawanan serigala (baca sahaja)" : "";
+  if(m && !m.alive) return "👻 Roh hanya boleh membaca.";
+  if(ch === "village" && st === "night") return "🌙 Kampung sedang tidur. Chat kampung dibuka semula pada waktu siang.";
+  if(ch === "wolf" && st !== "night") return "🐺 Chat kawanan hanya dibuka pada waktu malam.";
+  return "";
+}
+const hue = str => { let h = 0; for(const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const hhmm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+
+function renderChat(){
+  const show = S.room && chatOn() && S.mode !== "home" && (S.mode === "host" || !!me());
+  if(!show){ $dock.hidden = true; return; }
+  $dock.hidden = false;
+  $dock.className = S.mode === "host" ? "host" : "";
+  if(!$dock.dataset.built){
+    $dock.innerHTML = `<div class="card chat"><div class="chat-head" id="chatHead"></div><div class="chat-log" id="chatLog"></div>
+      <div class="chat-note" id="chatNote"></div>
+      <form class="chat-in" id="chatForm" autocomplete="off"><input id="chatIn" class="txt" maxlength="200" placeholder="Tulis mesej…"><button class="btn sm" type="submit">Hantar</button></form></div>`;
+    $dock.dataset.built = "1";
+    document.getElementById("chatForm").addEventListener("submit", e => { e.preventDefault(); sendChat(); });
+    $dock.addEventListener("click", e => { const t = e.target.closest("[data-tab]"); if(t){ CH.tab = t.dataset.tab; renderChat(); } });
+  }
+  const ch = activeTab(), list = CH[ch];
+  CH.seen[ch] = list.length;
+  const wolfTab = !!CH.unW;
+  const unread = k => Math.max(0, CH[k].length - CH.seen[k]);
+  document.getElementById("chatHead").innerHTML = wolfTab
+    ? `<button type="button" class="tab ${ch==="village"?"on":""}" data-tab="village">🏘️ Kampung${unread("village")&&ch!=="village"?` <b>${unread("village")}</b>`:""}</button>
+       <button type="button" class="tab wolf ${ch==="wolf"?"on":""}" data-tab="wolf">🐺 Kawanan${S.mode==="host"?" (rahsia)":""}${unread("wolf")&&ch!=="wolf"?` <b>${unread("wolf")}</b>`:""}</button>`
+    : `<div class="tab on">🏘️ Chat Kampung</div>`;
+  const log = document.getElementById("chatLog");
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  log.className = "chat-log" + (ch === "wolf" ? " wolf" : "");
+  log.innerHTML = list.length ? list.map(x => {
+    const mine = x.by === (S.mode === "host" ? "host" : S.pid);
+    const host = x.by === "host";
+    return `<div class="msg ${mine?"mine":""} ${host?"sys":""}"><div class="who" style="color:hsl(${hue(x.by)},80%,75%)">${host?"🎙️ Pencerita":esc(x.name)} <span>${hhmm(x.ts)}</span></div><div class="txt2">${esc(x.text)}</div></div>`;
+  }).join("") : `<div class="muted center" style="padding:20px 0">${ch==="wolf"?"Belum ada bisikan dari kawanan…":"Belum ada mesej. Mulakan perbualan!"}</div>`;
+  if(atBottom || list.length && list[list.length-1].by === (S.mode==="host"?"host":S.pid)) log.scrollTop = log.scrollHeight;
+  const w = canWrite(ch);
+  document.getElementById("chatForm").style.display = w ? "" : "none";
+  const note = chatNote(ch);
+  const $n = document.getElementById("chatNote"); $n.textContent = note; $n.style.display = note ? "" : "none";
+}
+async function sendChat(){
+  const inp = document.getElementById("chatIn"); const text = inp.value.trim(); if(!text) return;
+  const ch = activeTab(); if(!canWrite(ch)) return;
+  if(Date.now() - CH.lastSend < 1500) return toast("Perlahan sedikit…");
+  CH.lastSend = Date.now(); inp.value = "";
+  try{
+    await addDoc(chatCol(ch), { by: S.mode === "host" ? "host" : S.pid, name: S.mode === "host" ? "Pencerita" : (me()?.name || "?"), text: text.slice(0,200), ts: Date.now(), round: S.room.round || 0 });
+  }catch(e){ toast("Gagal hantar: " + e.message); inp.value = text; }
+}
+
 /* ---------- pengendali klik ---------- */
 const H = {
   create: () => createRoom().catch(e => toast("Gagal: "+e.message)),
@@ -649,7 +805,7 @@ const H = {
   join: () => joinRoom().catch(e => toast("Gagal: "+e.message)),
   rejoin: () => { LS.del("ww_pid_"+S.code); location.reload(); },
   wolves: d => updateDoc(roomRef(S.code), { "settings.wolves": Math.max(1, Math.min(6, S.room.settings.wolves + Number(d))) }),
-  tog: k => updateDoc(roomRef(S.code), { ["settings."+k]: !S.room.settings[k] }),
+  tog: k => updateDoc(roomRef(S.code), { ["settings."+k]: !S.room.settings?.[k] }),
   kick: id => deleteDoc(pRef(id)),
   assign: () => assignRoles(),
   showroles: () => { S.showRoles = !S.showRoles; render(); },
