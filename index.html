@@ -97,7 +97,16 @@ table.roles td.c{text-align:center}
 .mini{width:34px;display:inline-block;vertical-align:middle}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid #f59e0b;padding:10px 18px;border-radius:12px;z-index:99;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal .card{max-width:440px;width:100%}
+.modal .card{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto}
+.setting .lbl.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.setting .lbl.tap:active{opacity:.7}
+.setting .lbl .i{font-size:.85rem;opacity:.6;font-weight:400;margin-left:2px}
+.rinfo .pic{width:min(260px,80%);aspect-ratio:4/3;margin:4px auto 8px;display:block}
+.rinfo h2{text-align:center;margin:0}
+.rinfo .team{text-align:center;margin:4px 0 10px}
+.rinfo h4{margin:12px 0 4px;color:#d8ccff}
+.rinfo ul{margin:0;padding-left:20px}
+.rinfo li{margin:3px 0}
 .winner .pic{width:220px;margin:0 auto}
 .host .winner .pic{width:280px}
 .sleep{font-size:4rem;line-height:1}
@@ -326,7 +335,37 @@ const aRef = id => doc(db, COL, S.code, "actions", id);
 function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 
 LS.del("ww_pass");   // passcode tidak lagi disimpan pada peranti
-const S = { mode:"home", code:null, room:null, players:[], actions:[], pid:null, playersLoaded:false, peek:false, showRoles:false, showNight:false, qrNode:null };
+const ROLE_INFO = {
+  wolf: {
+    team:"🐺 Pasukan Serigala",
+    goal:"Bunuh orang kampung satu demi satu sehingga bilangan serigala sama atau melebihi bilangan orang kampung yang masih hidup.",
+    can:["Bangun setiap malam dan pilih seorang mangsa (pilihan majoriti serigala; jika seri, dipilih secara rawak)","Melihat siapa rakan serigala yang lain","Berpura-pura sebagai orang kampung, menuduh orang lain dan mengundi pada waktu siang"],
+    cannot:["Membaham sesama serigala","Mendedahkan diri sebagai serigala secara terbuka","Bercakap atau memberi isyarat semasa malam — berpakat melalui telefon sahaja"],
+    tip:"“Serigala, bangun… lihat rakan anda. Pilih seorang mangsa di telefon anda.”"
+  },
+  seer: {
+    team:"🏡 Pasukan Kampung",
+    goal:"Kenal pasti serigala dan bimbing kampung untuk menggantung mereka tanpa mendedahkan diri terlalu awal.",
+    can:["Menilik SEORANG pemain setiap malam — telefon akan memberitahu sama ada dia serigala atau bukan","Berkongsi petunjuk secara berhati-hati pada waktu siang","Mendedahkan diri sebagai Penilik jika perlu (tetapi berisiko menjadi sasaran serigala)"],
+    cannot:["Menilik lebih daripada seorang dalam satu malam","Menilik diri sendiri","Menunjukkan skrin telefon kepada pemain lain sebagai bukti"],
+    tip:"“Penilik, bangun… pilih seorang untuk ditilik. Ingat rahsia itu, kemudian tidur semula.”"
+  },
+  doctor: {
+    team:"🏡 Pasukan Kampung",
+    goal:"Selamatkan orang kampung daripada serangan serigala pada waktu malam.",
+    can:["Melindungi SEORANG pemain setiap malam — jika serigala menyerangnya, dia terselamat","Melindungi diri sendiri","Melindungi orang yang sama pada malam berturut-turut"],
+    cannot:["Melindungi lebih daripada seorang dalam satu malam","Mengetahui siapa yang diserang (hanya tahu jika ada yang terselamat ketika pengumuman pagi)","Melindungi seseorang daripada digantung oleh undian siang"],
+    tip:"“Doktor, bangun… pilih seorang yang ingin anda lindungi malam ini.”"
+  },
+  villager: {
+    team:"🏡 Pasukan Kampung",
+    goal:"Hapuskan SEMUA serigala melalui perbincangan dan undian pada waktu siang.",
+    can:["Berbincang, menyoal dan menuduh pada waktu siang","Mengundi seorang untuk digantung (boleh tukar undi sebelum pencerita menutup undian)","Pada waktu malam, tandakan siapa yang disyaki di telefon (tiada kesan pada permainan — sekadar supaya semua orang kelihatan sibuk)"],
+    cannot:["Mempunyai sebarang kuasa istimewa","Membuka mata atau mengintai pada waktu malam","Mengundi atau bercakap selepas mati — roh hanya memerhati dengan senyap"],
+    tip:"“Orang kampung, dengar baik-baik… semua orang tidur, tutup mata dan jangan mengintai.”"
+  }
+};
+const S = { mode:"home", roleInfo:null, code:null, room:null, players:[], actions:[], pid:null, playersLoaded:false, peek:false, showRoles:false, showNight:false, qrNode:null };
 
 const alive = () => S.players.filter(p => p.alive);
 const me = () => S.players.find(p => p.id === S.pid);
@@ -481,12 +520,12 @@ function renderHost(){
       </div>
       <div class="card">
         <h2>Tetapan watak</h2>
-        <div class="setting"><div class="lbl">${pic("ch-wolf")}Serigala Jadian</div>
+        <div class="setting"><div class="lbl tap" data-act="roleinfo" data-arg="wolf">${pic("ch-wolf")}Serigala Jadian<span class="i">ⓘ</span></div>
           <div class="stepper"><button class="btn alt sm" data-act="wolves" data-arg="-1">−</button><b>${st.wolves}</b><button class="btn alt sm" data-act="wolves" data-arg="1">+</button></div></div>
-        <div class="setting"><div class="lbl">${pic("ch-seer")}Penilik</div><button class="toggle ${st.seer?"on":""}" data-act="tog" data-arg="seer"></button></div>
-        <div class="setting"><div class="lbl">${pic("ch-doctor")}Doktor</div><button class="toggle ${st.doctor?"on":""}" data-act="tog" data-arg="doctor"></button></div>
-        <div class="setting"><div class="lbl">${pic("ch-villager")}Orang Kampung</div><b style="font-size:1.3rem">${vill}</b></div>
-        <p class="muted" style="margin-top:10px">Cadangan: 1 serigala bagi setiap 4–5 pemain. Minimum 4 pemain.</p>
+        <div class="setting"><div class="lbl tap" data-act="roleinfo" data-arg="seer">${pic("ch-seer")}Penilik<span class="i">ⓘ</span></div><button class="toggle ${st.seer?"on":""}" data-act="tog" data-arg="seer"></button></div>
+        <div class="setting"><div class="lbl tap" data-act="roleinfo" data-arg="doctor">${pic("ch-doctor")}Doktor<span class="i">ⓘ</span></div><button class="toggle ${st.doctor?"on":""}" data-act="tog" data-arg="doctor"></button></div>
+        <div class="setting"><div class="lbl tap" data-act="roleinfo" data-arg="villager">${pic("ch-villager")}Orang Kampung<span class="i">ⓘ</span></div><b style="font-size:1.3rem">${vill}</b></div>
+        <p class="muted" style="margin-top:10px">Ketik nama watak untuk lihat peranannya. Cadangan: 1 serigala bagi setiap 4–5 pemain. Minimum 4 pemain.</p>
         <button class="btn block" data-act="assign" ${ok?"":"disabled"}>🎲 Agih Watak Secara Rawak</button>
       </div>
     </div>`;
@@ -546,7 +585,7 @@ function renderHost(){
       <div class="card"><h2>Siapa sebenarnya siapa</h2>${rolesTable()}
       <div class="row end" style="margin-top:12px"><button class="btn" data-act="reset">🔁 Main Semula</button></div></div>`;
   }
-  $app.innerHTML = `<div class="wrap host">${hostTop()}${body}</div>`;
+  $app.innerHTML = `<div class="wrap host">${hostTop()}${body}</div>${roleInfoModal()}`;
   const box = document.getElementById("qrBox");
   if(box){
     if(!S.qrNode){ S.qrNode = document.createElement("div"); new QRCode(S.qrNode, { text: location.origin + location.pathname + "?room=" + S.code, width:240, height:240, correctLevel: QRCode.CorrectLevel.M }); }
@@ -628,6 +667,18 @@ async function doAct(type, target){
   await setDoc(aRef(`${S.room.round}_${type}_${S.pid}`), { round:S.room.round, type, by:S.pid, target });
 }
 
+function roleInfoModal(){
+  const k = S.roleInfo; if(!k) return "";
+  const R = ROLES[k], I = ROLE_INFO[k];
+  const li = a => a.map(x=>`<li>${x}</li>`).join("");
+  return `<div class="modal" data-act="roleinfo"><div class="card rinfo">${pic(R.sym)}<h2>${R.name}</h2>
+    <div class="team"><span class="chip">${I.team}</span></div>
+    <h4>🎯 Matlamat</h4><p style="margin:0">${I.goal}</p>
+    <h4>✅ Boleh</h4><ul>${li(I.can)}</ul>
+    <h4>❌ Tidak boleh</h4><ul>${li(I.cannot)}</ul>
+    <h4>🎙️ Skrip pencerita</h4><div class="script">${I.tip}</div>
+    <button class="btn alt block" data-act="roleinfo">Tutup</button></div></div>`;
+}
 function roleCard(m){
   const R = ROLES[m.role];
   const mates = m.role==="wolf" ? S.players.filter(p=>p.role==="wolf" && p.id!==m.id).map(p=>esc(p.name)+(p.alive?"":" 💀")) : [];
@@ -826,6 +877,7 @@ const H = {
   reset: () => resetGame(),
   fs: () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} },
   peek: () => { S.peek = !S.peek; render(); },
+  roleinfo: k => { S.roleInfo = (k && k !== S.roleInfo) ? k : null; render(); },
   chat: async () => {
     const on = !!S.room.settings?.chat;
     if(on) return updateDoc(roomRef(S.code), { "settings.chat": false });
