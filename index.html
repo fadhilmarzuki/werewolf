@@ -400,7 +400,6 @@ function renderHome(){
     <div class="card">
       <h3>🎙️ Saya Pencerita</h3>
       <p class="muted">Cipta bilik baharu dan paparkan kod QR untuk pemain.</p>
-      <input id="passIn" class="txt" type="password" placeholder="🔒 Passcode pencerita" autocomplete="off" value="${esc(LS.get("ww_pass")||"")}" style="margin-bottom:10px">
       <button class="btn block" data-act="create">Cipta Bilik Permainan</button>
     </div>
     <div class="card">
@@ -423,25 +422,15 @@ function renderNoConfig(){
   </div></div>`;
 }
 
-function getPass(){
-  const el = document.getElementById("passIn");
-  let p = (el && el.value.trim()) || LS.get("ww_pass") || "";
-  if(!p) p = (prompt("Masukkan passcode pencerita:") || "").trim();
-  return p;
-}
 async function createRoom(){
-  const pass = getPass();
-  if(!pass) return toast("Passcode diperlukan untuk cipta bilik");
   let code;
   for(let i=0;i<10;i++){ code = rid(4); if(!(await getDoc(roomRef(code))).exists()) break; }
   const hostKey = rid(12);
   const b = writeBatch(db);
-  b.set(doc(db, COL, code, "private", "auth"), { pass });
   b.set(roomRef(code), { code, hostKey, status:"lobby", round:0, settings:{ wolves:1, seer:true, doctor:true, chat:false }, game:1,
     lastDeath:null, lastElim:null, winner:null, createdAt:serverTimestamp() });
   try{ await b.commit(); }
-  catch(e){ LS.del("ww_pass"); return toast(/permission/i.test(e.message) ? "❌ Passcode salah" : "Gagal: " + e.message); }
-  LS.set("ww_pass", pass);
+  catch(e){ return toast("Gagal: " + e.message); }
   LS.set("ww_host_"+code, hostKey);
   location.href = location.pathname + "?host=" + code;
 }
