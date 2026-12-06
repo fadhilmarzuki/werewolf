@@ -740,14 +740,14 @@ function canWrite(ch){
   const m = me(); if(!m) return false;
   if(!m.alive) return false;
   if(ch === "village") return st !== "night";
-  return st === "night" && m.role === "wolf";
+  return m.role === "wolf" && st !== "lobby" && st !== "ended";
 }
 function chatNote(ch){
   const st = S.room.status, m = me();
   if(S.mode === "host") return ch === "wolf" ? "🔒 Perbualan rahsia kawanan serigala (baca sahaja)" : "";
   if(m && !m.alive) return "👻 Roh hanya boleh membaca.";
   if(ch === "village" && st === "night") return "🌙 Kampung sedang tidur. Chat kampung dibuka semula pada waktu siang.";
-  if(ch === "wolf" && st !== "night") return "🐺 Chat kawanan hanya dibuka pada waktu malam.";
+  if(ch === "wolf" && st !== "night") return "🐺 Bisikan rahsia — hanya kawanan serigala yang nampak.";
   return "";
 }
 const hue = str => { let h = 0; for(const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
